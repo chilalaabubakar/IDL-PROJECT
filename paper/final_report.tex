@@ -105,8 +105,8 @@ cut and shifted at $2.5\sigma_{ab}$, with $\epsilon_{AA}=1$, $\epsilon_{AB}=1.5$
 
 A glass is $G=(X,t)$ with positions $X=(x_1,\dots,x_N)$, $x_i\in[0,L)^2$, and species $t$. The defected, relaxed glass is $\tilde G=(\tilde X,\tilde t)$ with $\tilde N$ atoms. Every atom has a \emph{role} $y_i\in\{0,\dots,4\}$: intact, next to an empty site, extra atom, displaced atom, wrong species, known from the operation. The \emph{finder} $f_\theta$ maps $\tilde G$ to role probabilities $P\in[0,1]^{\tilde N\times5}$. For a defect of type $k$ with role $c(k)$ it flags the atom $\hat\imath=\arg\max_i P_{i,c(k)}$. With $S$ the defect site(s) (both ends for a Frenkel pair or an antisite),
 \begin{equation}
-\text{found}=\mathbb 1\Big[\min_{s\in S}\lVert \tilde x_{\hat\imath}-s\rVert_L<1.5\sigma\Big],\qquad
-\text{restored}=\mathbb 1\big[\operatorname{relax}(\operatorname{correct}_k(\tilde G,\hat\imath))\equiv G\big],
+\text{found}=\mathbf{1}\Big[\min_{s\in S}\lVert \tilde x_{\hat\imath}-s\rVert_L<1.5\sigma\Big],\qquad
+\text{restored}=\mathbf{1}\big[\operatorname{relax}(\operatorname{correct}_k(\tilde G,\hat\imath))\equiv G\big],
 \label{eq:metrics}
 \end{equation}
 where $\lVert\cdot\rVert_L$ is the distance across the periodic box and $1.5\sigma$ covers the nearest neighbours (a random atom is that close only \pd{chance-min}--\pd{chance-max}\% of the time). $\operatorname{correct}_k$ adds an atom of the missing species at the most open point within $1.5\sigma$ of $\hat\imath$ (vacancy), removes $\hat\imath$ (interstitial), moves $\hat\imath$ to one of 8 nearby open points (Frenkel pair) or exchanges a neighbouring A--B pair (antisite); the type of defect is given. $\equiv$ means every original atom has an atom of its species within $0.05\sigma$, one to one.
@@ -123,16 +123,16 @@ where $\lVert\cdot\rVert_L$ is the distance across the periodic box and $1.5\sig
 \input{fr_table_models}
 \input{fr_table_shapes}
 
-All models are listed in Table~\ref{tab:models}; Table~\ref{tab:shapes} gives the output shape and parameters of every block, and Figure~\ref{fig:network} the structure. The main network is a periodic EGNN~\citep{satorras2021egnn}. Atoms closer than $r_c=2.5\sigma$ are linked; $r_{ij}$ is the shortest vector between them across the box, expanded in 16 Gaussian radial functions (rbf) with a smooth cutoff $f_c$. Starting from an embedding of the species, $h_i^0=\mathrm{MLP}(E(t_i))\in\mathbb R^{128}$ with $E$ a learned table (the denoiser adds 64 random Fourier features of $\log\sigma_n$), each of four layers computes
+All models are listed in Table~\ref{tab:models}; Table~\ref{tab:shapes} gives the output shape and parameters of every block, and Figure~\ref{fig:network} the structure. The main network is a periodic EGNN~\citep{satorras2021egnn}. Atoms closer than $r_c=2.5\sigma$ are linked; $r_{ij}$ is the shortest vector between them across the box, expanded in 16 Gaussian radial functions (rbf) with a smooth cutoff $f_c$. Starting from an embedding of the species, $h_i^0=\mathrm{MLP}(E(t_i))\in\mathbb R^{128}$ with $E$ a learned table (the denoiser adds 64 random Fourier features of $\log\sigma_n$), each layer $\ell=1,\dots,4$, with its own weights, computes
 \begin{equation}
 \begin{aligned}
-m_{ij}&=\phi_e\big(h_i,h_j,\mathrm{rbf}(|r_{ij}|)\big)f_c(|r_{ij}|),\qquad
-h_i\leftarrow h_i+\phi_h\Big(\mathrm{LN}(h_i),\tfrac{1}{K_0}\textstyle\sum_j g(m_{ij})m_{ij}\Big),\\
-v_i^\ell&=\tfrac{1}{K_0}\textstyle\sum_j r_{ij}\,\phi_x(m_{ij})f_c(|r_{ij}|),
+m_{ij}^\ell&=\phi_e^\ell\big(h_i^{\ell-1},h_j^{\ell-1},\mathrm{rbf}(|r_{ij}|)\big)f_c(|r_{ij}|),\qquad
+h_i^\ell=h_i^{\ell-1}+\phi_h^\ell\Big(\mathrm{LN}^\ell(h_i^{\ell-1}),\tfrac{1}{K_0}\textstyle\sum_j g^\ell(m_{ij}^\ell)\,m_{ij}^\ell\Big),\\
+v_i^\ell&=\tfrac{1}{K_0}\textstyle\sum_j r_{ij}\,\phi_x^\ell(m_{ij}^\ell)f_c(|r_{ij}|).
 \end{aligned}
 \label{eq:layer}
 \end{equation}
-with two-layer networks $\phi_e,\phi_h,\phi_x$ (SiLU), a sigmoid gate $g$, layer normalisation LN and $K_0=24$. The features $h_i$ depend only on distances and species, so the role probabilities do not change when the glass is shifted, turned or renumbered. The vector $d_i=\sum_\ell v_i^\ell$ turns with the glass and has the form of a force; it is the output of the denoiser. The finder's role head is $P_i=\operatorname{softmax}\big(W_2\,\mathrm{SiLU}(W_1h_i^4)\big)$ with $W_1\in\mathbb R^{128\times128}$, $W_2\in\mathbb R^{5\times128}$. Four layers reach $10\sigma$, more than half of the $14.6\sigma$ box.
+Here $\phi_e^\ell$ makes the message from atom $j$ to atom $i$ ($272\to128\to128$), the gate $g^\ell$ ($128\to1$, sigmoid) weights it, $\phi_h^\ell$ updates the features of atom $i$ from the summed messages ($256\to128\to128$) and $\phi_x^\ell$ gives one weight per neighbour for the vector ($128\to128\to1$); all are two-layer networks with SiLU, LN is layer normalisation and $K_0=24$ a fixed average number of neighbours. Unlike in~\citep{satorras2021egnn}, the atoms are not moved between layers, so $r_{ij}$ is the same in every layer. The features $h_i^\ell$ depend only on distances and species, so the role probabilities do not change when the glass is shifted, turned or renumbered. The vector $d_i=\sum_{\ell=1}^4 v_i^\ell$ turns with the glass and has the form of a force; it is the output of the denoiser. The finder's role head is $P_i=\operatorname{softmax}\big(W_2\,\mathrm{SiLU}(W_1h_i^4)\big)$ with $W_1\in\mathbb R^{128\times128}$, $W_2\in\mathbb R^{5\times128}$. Four layers reach $10\sigma$, more than half of the $14.6\sigma$ box.
 
 \textbf{Transformer finder.} Each atom starts from its species and its surroundings, $h_i^0=E(t_i)+\mathrm{MLP}(\rho_i)$, where $\rho_i\in\mathbb R^{2\times16}$ counts the neighbours of each species within $2.5\sigma$ in 16 Gaussian distance bins. Every pair of atoms gets features $e_{ij}=\mathrm{MLP}(\mathrm{rbf}_{32}(|r_{ij}|))\in\mathbb R^{64}$ from its distance across the box. Each of four blocks computes, for 8 heads $k$ of 16 dimensions,
 \begin{equation}
