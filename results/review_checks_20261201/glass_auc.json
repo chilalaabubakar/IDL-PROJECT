@@ -1,0 +1,89 @@
+{
+ "data": "data/ka2d_256_point_defects/test.npz (real defects, first 200 per type)",
+ "defect_free_glasses": 100,
+ "per_type": {},
+ "bootstrap": 10000,
+ "calibrated": {
+  "pooled": 0.752,
+  "vacancy": {
+   "auc": 0.855,
+   "ci95": [
+    0.815,
+    0.892
+   ],
+   "defected_glasses": 200
+  },
+  "interstitial": {
+   "auc": 0.661,
+   "ci95": [
+    0.611,
+    0.71
+   ],
+   "defected_glasses": 200
+  },
+  "frenkel": {
+   "auc": 0.769,
+   "ci95": [
+    0.716,
+    0.819
+   ],
+   "defected_glasses": 150
+  },
+  "antisite": {
+   "auc": 0.725,
+   "ci95": [
+    0.672,
+    0.775
+   ],
+   "defected_glasses": 200
+  }
+ },
+ "raw": {
+  "pooled": 0.753,
+  "vacancy": {
+   "auc": 0.825,
+   "ci95": [
+    0.781,
+    0.865
+   ],
+   "defected_glasses": 200
+  },
+  "interstitial": {
+   "auc": 0.695,
+   "ci95": [
+    0.648,
+    0.741
+   ],
+   "defected_glasses": 200
+  },
+  "frenkel": {
+   "auc": 0.766,
+   "ci95": [
+    0.711,
+    0.816
+   ],
+   "defected_glasses": 150
+  },
+  "antisite": {
+   "auc": 0.728,
+   "ci95": [
+    0.676,
+    0.777
+   ],
+   "defected_glasses": 200
+  }
+ },
+ "atom_count_only": {
+  "vacancy": 1.0,
+  "interstitial": 1.0,
+  "frenkel": 0.5,
+  "antisite": 0.5
+ },
+ "atoms_per_glass": {
+  "defect-free": 256,
+  "vacancy": 255,
+  "interstitial": 257,
+  "frenkel": 256,
+  "antisite": 256
+ }
+}
