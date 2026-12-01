@@ -88,11 +88,18 @@ largest distance in the box (10.33σ). Box side 14.606σ.
   in every case, so no restored rate can change. We will state in the text that the repair is
   given the defect type, and that for a vacancy the missing species follows from counting atoms.
   The code change is optional.
-- **A2 minimiser tolerance: in progress.** `scripts/pilots/review_checks.py tolerance` reruns
-  the restored test of the finder and the classical measures on 50 real test defects per type
-  with the repair minimiser stopped at 1e-8 instead of 1e-6, and counts changed verdicts.
-  Result: *to be added when the run ends.* `notebooks/kaggle_review_checks.ipynb` runs it for all
-  750 defects.
+- **A2 minimiser tolerance: done, no effect.** `scripts/pilots/review_checks.py tolerance`
+  reran the restored test with the repair minimiser stopped at a largest force of 1e-8 instead
+  of 1e-6, everything else unchanged, on the first 50 test examples of each type (187 real
+  defects: 50 vacancies, 50 interstitials, 37 Frenkel pairs, 50 antisites), for every repair
+  route of the finder and of the classical measures. **None of the 935 restored verdicts
+  changed**, and all 1,231 minimisations reached 1e-8 (`results/review_checks_20261201/tolerance.json`).
+  In this run the classical measures' reference statistics came from the 25 glasses of the
+  subset rather than the whole test split, so their flags, and with them their rates, differ
+  from the report; both tolerances used the same flags, so the comparison holds. The script now
+  uses the whole test split and reproduces the report's flags defect by defect (checked on the
+  first 50 vacancies and interstitials); `notebooks/kaggle_review_checks.ipynb` runs the
+  corrected check, for all 750 defects with `TOLERANCE_EXAMPLES = 200`.
 - **A3 Frenkel scoring and credit: planned.** We will rescore from the saved model outputs with
   credit restricted to the displaced end, and report it next to the current rule. Vacancy,
   interstitial and antisite rates cannot change.
@@ -161,7 +168,7 @@ layer-count ablation beyond 1, 2 and 4 layers.
 |---|---|---|---|
 | Q1-Q11 | | answered | section 2 |
 | A1 | A | not a defect (numbers); text planned | Q8; composition 166/90 in every glass |
-| A2 | A | in progress | `review_checks.py tolerance` |
+| A2 | A | done: 0 of 935 verdicts changed | `results/review_checks_20261201/tolerance.json` |
 | A3 | A | planned | |
 | A4 | A | confirmed, deferred | Q4, Q7 |
 | A5 | A | done | `results/review_checks_20261201/` |
