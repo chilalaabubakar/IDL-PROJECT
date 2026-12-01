@@ -129,21 +129,22 @@ def tolerance(out: Path, n: int, workers: int) -> dict:
     data = load(n)
     models = finder_models()
     models.energy_search_flags = {"energy"}  # as the report's test evaluation
-    any_set = next(iter(data.values()))
-    e = ka_energy(Structures(any_set.orig_pos, any_set.orig_types, any_set.box), per_atom=True)
-    t = any_set.orig_types
+    # reference statistics from the whole test split, exactly as the report's evaluation
+    # (scripts/eval_point_defects.py for the energy, scripts/pilots/baseline_routes.py for the
+    # cell area and the unlike neighbours), not from the subset checked here
+    full = load_point_defects(DATA / "test.npz")
+    first_kind = next(iter(full.values()))
+    e = ka_energy(Structures(first_kind.orig_pos, first_kind.orig_types, first_kind.box), per_atom=True)  # fmt: skip
+    t = first_kind.orig_types
     mu = np.array([float(e[t == s].mean()) for s in (0, 1)])
     sd = np.array([float(e[t == s].std()) for s in (0, 1)])
-    stats = {}
-    for name in ("geometry", "bonds", "energy"):  # reference statistics, as baseline_routes
-        ref = any_set
-        _, first = np.unique(ref.glass.numpy(), return_index=True)
-        r = ref.subset(torch.from_numpy(first))
-        rp, rt, rb = r.orig_pos.numpy(), r.orig_types.numpy(), r.box.numpy()
-        if name == "geometry":
-            stats[name] = br.species_stats(np.stack([br.voronoi_area(p, b) for p, b in zip(rp, rb)]), rt)  # fmt: skip
-        elif name == "bonds":
-            stats[name] = br.species_stats(np.stack([br.unlike_neighbours(p, q, b) for p, q, b in zip(rp, rt, rb)]), rt)  # fmt: skip
+    _, first = np.unique(first_kind.glass.numpy(), return_index=True)
+    r = first_kind.subset(torch.from_numpy(first))
+    rp, rt, rb = r.orig_pos.numpy(), r.orig_types.numpy(), r.box.numpy()
+    stats = {
+        "geometry": br.species_stats(np.stack([br.voronoi_area(p, b) for p, b in zip(rp, rb)]), rt),
+        "bonds": br.species_stats(np.stack([br.unlike_neighbours(p, q, b) for p, q, b in zip(rp, rt, rb)]), rt),
+    }  # fmt: skip
     res: dict = {"examples_per_type": {k: len(d) for k, d in data.items()}, "runs": {}}
     for fmax in (1e-6, 1e-8):
         forces: list[float] = []
