@@ -45,6 +45,7 @@ RES = ROOT / "results/point_defects_recheck_20261111"
 ABL = ROOT / "results/point_defects_ablations_20261112/ablations.json"
 SEEDS = ROOT / "results/point_defects_seeds_20261114/seeds.json"
 ARCH = ROOT / "results/point_defects_architectures_20261115/architectures.json"
+AUC_BY_KIND = ROOT / "results/review_checks_20261201/glass_auc.json"
 ABLATION_ROWS = (  # run, what changed, compared with
     ("reference", "Reference: from denoiser, 4 layers, class weights", None),
     ("scratch", "Random starting weights", "reference"),
@@ -708,6 +709,10 @@ def main() -> None:
     num["glass-clean-cal"] = pct(g["calibrated"]["defect_free_flagged"])
     num["glass-def-cal"] = pct(g["calibrated"]["defected_flagged"])
     num["glass-auc"] = f"{g['calibrated']['auc']:.2f}"
+    if AUC_BY_KIND.exists():  # scripts/pilots/review_checks.py glass-auc
+        by_kind = json.loads(AUC_BY_KIND.read_text())["calibrated"]
+        for k in KINDS:
+            num[f"glass-auc-{k}"] = f"{by_kind[k]['auc']:.2f}"
     more_open = phys["kinds"]["vacancy"]["fraction_more_open_than_95pct_of_defect_free"]
     num["vacancy-open"] = f"{100 * more_open:.0f}"
     num["vacancy-closed"] = f"{100 * (1 - more_open):.0f}"
