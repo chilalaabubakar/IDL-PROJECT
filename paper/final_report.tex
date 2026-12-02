@@ -271,6 +271,8 @@ Figure~\ref{fig:features}a,b shows the atoms' learned features. In both maps the
 
 With exact labels for the four standard point defects in a model glass, a denoising-pretrained graph network finds them from positions and species alone, \pd{lead-found-min}--\pd{lead-found-max} points better than the best classical measure (O1); correcting where it points and minimising restores up to \pd{restored-finder-vacancy}\% of the original glasses, with no learned repair network needed (O2). Training is stable with gradient clipping and repeatable to within a point; a transformer or CNN trained like the EGNN finds ten points more (O3). Finding remains the bottleneck for repair, and a random shift of $0.02\sigma$ already costs the main finder \pd{noise-drop-fin} points.
 
+% Left out when built with \def\nocredits{} (final_report_no_credits.pdf):
+\ifdefined\nocredits\else
 \section*{Contributions}
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
@@ -287,6 +289,7 @@ Supervision & course teaching assistant; supervised the project & Boniface Godwi
 \end{tabularx}}
 
 \paragraph{Acknowledgements.} We thank Prof.\ Ismaila Dabo (Materials Science and Engineering, Carnegie Mellon University) for the review that redirected this project.
+\fi
 
 \paragraph{Code and data.} {\raggedright Code, dataset, trained models and every number in this report: \repo{} (branch \path{dabo-point-defects}); the analyses specific to this report are in \path{scripts/pilots/final_report_analysis.py} and \path{results/final_report_20261117/}.\par}
 

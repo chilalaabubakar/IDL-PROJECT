@@ -18,6 +18,15 @@ python paper/make_final_figures.py                           # figures/fr_fig_*
 cd paper && latexmk -pdf -outdir=build final_report.tex && cp build/final_report.pdf .
 ```
 
+`final_report_no_credits.pdf` is the same report without the Contributions table and the
+Acknowledgements paragraph:
+
+```bash
+cd paper && latexmk -pdf -outdir=build -jobname=final_report_no_credits \
+    -pdflatex='pdflatex %O "\def\nocredits{}\input{%S}"' final_report.tex
+cp build/final_report_no_credits.pdf .
+```
+
 `npj_manuscript.tex` / `npj_manuscript.pdf` and `npj_supplementary.tex` /
 `npj_supplementary.pdf`: **the journal manuscript** for npj Computational Materials (Article:
 abstract, introduction, results, discussion, methods; four figures and two tables in the main
