@@ -1,4 +1,4 @@
-"""Two checks asked for in the review of the point-defect report (docs/REVIEW_RESPONSE.md).
+"""Checks asked for in the review of the point-defect report (docs/REVIEW_RESPONSE.md).
 
     python scripts/pilots/review_checks.py glass-auc --out results/review_checks_<date>
         A5. The finder's glass-level score (the highest "not intact" probability of any atom,
@@ -196,9 +196,44 @@ def tolerance(out: Path, n: int, workers: int) -> dict:
     return res
 
 
+def receptive_field(out: Path) -> dict:
+    """How much of a glass each atom's label can depend on, after 1-4 message-passing layers.
+
+    Messages travel atom to atom along the neighbour graph (r < r_c), not through empty space,
+    so the reach of L layers is the fraction of atoms within L hops, not the area of a disc of
+    radius L*r_c. Measured on the test glasses, which all have 256 atoms in the same box.
+    """
+    import numpy as np
+
+    d = np.load(ROOT / "data/ka2d_256_point_defects/test.npz")
+    pos = d["antisite_pos"]  # 256 atoms, the defect does not change the count
+    n_atoms = pos.shape[1]
+    box = float(np.sqrt(n_atoms / 1.2))
+    rc, layers = 2.5, 4
+    cov: dict[int, list[float]] = {k: [] for k in range(1, layers + 1)}
+    for g in pos:
+        r = g[None] - g[:, None]
+        r -= box * np.round(r / box)
+        adj = (np.linalg.norm(r, axis=-1) < rc) & ~np.eye(n_atoms, dtype=bool)
+        reach = np.eye(n_atoms, dtype=bool)
+        for k in range(1, layers + 1):
+            reach = reach | (reach @ adj)
+            cov[k].append(float(reach.sum(1).mean() / n_atoms))
+    res = {
+        "glasses": len(pos),
+        "atoms": n_atoms,
+        "box": round(box, 3),
+        "cutoff": rc,
+        "reached": {str(k): round(float(np.mean(v)), 4) for k, v in cov.items()},
+    }
+    (out / "receptive_field.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res, indent=1))
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("what", choices=["glass-auc", "tolerance"])
+    ap.add_argument("what", choices=["glass-auc", "tolerance", "receptive-field"])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--max-examples", type=int, default=50, help="tolerance: per defect type")
     ap.add_argument("--workers", type=int, default=4)
@@ -207,6 +242,8 @@ def main() -> None:
     torch.set_num_threads(4)
     if args.what == "glass-auc":
         glass_auc(args.out)
+    elif args.what == "receptive-field":
+        receptive_field(args.out)
     else:
         tolerance(args.out, args.max_examples, args.workers)
 
