@@ -724,6 +724,10 @@ def main() -> None:
         num["train-frenkel-n"] = f"{tf['valid_rule1']:,}"
         num["train-frenkel-nopair"] = f"{tf['not_a_frenkel_pair_pct_of_valid']:.0f}"
         num["train-frenkel-undone"] = f"{tf['undone_pct']:.0f}"
+    for k in ("frenkel", "antisite"):  # defect raises the energy: share and median
+        e = phys["kinds"][k]["energy_above_original"]
+        num[f"energy-up-{k}"] = f"{100 * e['fraction_above']:.0f}"
+        num[f"energy-med-{k}"] = f"{e['median']:.1f}"
     more_open = phys["kinds"]["vacancy"]["fraction_more_open_than_95pct_of_defect_free"]
     num["vacancy-open"] = f"{100 * more_open:.0f}"
     num["vacancy-closed"] = f"{100 * (1 - more_open):.0f}"
