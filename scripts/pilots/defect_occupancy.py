@@ -54,7 +54,9 @@ def main() -> None:
     ap.add_argument("--data", default="data/ka2d_256_point_defects")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument(
-        "--splits", nargs="+", default=["val", "test"],
+        "--splits",
+        nargs="+",
+        default=["val", "test"],
         help="which splits to classify; train.npz is not committed (see data/README.md)",
     )
     args = ap.parse_args()
