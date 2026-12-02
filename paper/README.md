@@ -18,8 +18,7 @@ python paper/make_final_figures.py                           # figures/fr_fig_*
 cd paper && latexmk -pdf -outdir=build final_report.tex && cp build/final_report.pdf .
 ```
 
-`final_report_no_credits.pdf` is the same report without the Contributions table and the
-Acknowledgements paragraph:
+`final_report_no_credits.pdf` is the same report without the Contributions table
 
 ```bash
 cd paper && latexmk -pdf -outdir=build -jobname=final_report_no_credits \

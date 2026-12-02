@@ -63,9 +63,9 @@ A point defect is a missing, extra, displaced or exchanged atom. In a glass, whi
 \textbf{Objectives.} Defects are made by hand in a simulated glass, so the answer is exact. We set three objectives:
 \textbf{O1 Find:} locate the defect more often than classical measures, on defects never seen in training.
 \textbf{O2 Repair:} after correcting the atoms where the network points, recover the original glass.
-\textbf{O3 Reliability:} training is stable and repeatable, and the choice of network is justified (two questions raised by Prof.\ Ismaila Dabo in his review of our midterm work).
+\textbf{O3 Reliability:} training is stable and repeatable, and the choice of network is justified (two questions raised in the review of our midterm work).
 
-\textbf{From the midterm to this report.} Our midterm model \emph{placed} self-defined defects. The reviewers asked whether a model can make a requested defect while keeping the material realistic and stable; our measurements say no (Appendix~\ref{app:midterm}), and Prof.\ Dabo noted that standard defects need no learned model to be made. We therefore make the standard defects with physics, every structure an energy minimum of the true potential, and use learning to find them from the atoms alone.
+\textbf{From the midterm to this report.} Our midterm model \emph{placed} self-defined defects. The reviewers asked whether a model can make a requested defect while keeping the material realistic and stable; our measurements say no (Appendix~\ref{app:midterm}), and standard defects need no learned model to be made. We therefore make the standard defects with physics, every structure an energy minimum of the true potential, and use learning to find them from the atoms alone.
 
 \section{Related work and background}
 \label{sec:related}
@@ -271,7 +271,7 @@ Figure~\ref{fig:features}a,b shows the atoms' learned features. In both maps the
 
 With exact labels for the four standard point defects in a model glass, a denoising-pretrained graph network finds them from positions and species alone, \pd{lead-found-min}--\pd{lead-found-max} points better than the best classical measure (O1); correcting where it points and minimising restores up to \pd{restored-finder-vacancy}\% of the original glasses, with no learned repair network needed (O2). Training is stable with gradient clipping and repeatable to within a point; a transformer or CNN trained like the EGNN finds ten points more (O3). Finding remains the bottleneck for repair, and a random shift of $0.02\sigma$ already costs the main finder \pd{noise-drop-fin} points.
 
-% Left out when built with \def\nocredits{} (final_report_no_credits.pdf):
+% Left out when built with \def\nocredits{} (final_report_no_credits.pdf), the contributions table:
 \ifdefined\nocredits\else
 \section*{Contributions}
 {\footnotesize\setlength{\tabcolsep}{4pt}
@@ -288,10 +288,9 @@ Supervision & course teaching assistant; supervised the project & Boniface Godwi
 \bottomrule
 \end{tabularx}}
 
-\paragraph{Acknowledgements.} We thank Prof.\ Ismaila Dabo (Materials Science and Engineering, Carnegie Mellon University) for the review that redirected this project.
 \fi
 
-\paragraph{Code and data.} {\raggedright Code, dataset, trained models and every number in this report: \repo{} (branch \path{dabo-point-defects}); the analyses specific to this report are in \path{scripts/pilots/final_report_analysis.py} and \path{results/final_report_20261117/}.\par}
+\paragraph{Code and data.} {\raggedright Code, dataset, trained models and every number in this report: \repo{} (tag \path{final-report}); the analyses specific to this report are in \path{scripts/pilots/final_report_analysis.py} and \path{results/final_report_20261117/}.\par}
 
 \bibliographystyle{abbrvnat}
 {\small\bibliography{refs}}
@@ -319,7 +318,7 @@ Why D1+ defects remain difficult & Natural D1+ sites survive noise and relaxatio
 \addlinespace
 Strengthen physical validation before 3D silica & Midterm study: in 50-time-unit simulations at temperature 0.01, generated D2 defects kept their identity in 83\% of runs, hand-inserted ones in 94\% and natural ones in 100\% (at temperature 0.1: 73\%, 80\%, 88\%). This study: every structure is an energy minimum, each defect type is checked physically (Section~\ref{sec:method}), and the silica stage so far uses no learned model. \\
 \addlinespace
-Can the model reliably make a requested defect while keeping the material realistic and stable? & Not reliably (rows above). With Prof.\ Dabo's point that standard defects can be made without learning, we now make defects with physics and use learning to find them. A network that edits structure itself (the repair network) again breaks realism (Section~\ref{sec:results}). \\
+Can the model reliably make a requested defect while keeping the material realistic and stable? & Not reliably (rows above). Since standard defects can be made without learning, we now make defects with physics and use learning to find them. A network that edits structure itself (the repair network) again breaks realism (Section~\ref{sec:results}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
