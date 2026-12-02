@@ -39,7 +39,7 @@ KIND = {  # fixed order and colours for the four defects (validation curves)
     "vacancy": ("#2A78D6", "Vacancy"),
     "interstitial": ("#EB6834", "Interstitial"),
     "antisite": ("#1BAF7A", "Antisite"),
-    "frenkel": ("#6250D6", "Frenkel pair"),
+    "frenkel": ("#6250D6", "Displacement"),
 }
 
 

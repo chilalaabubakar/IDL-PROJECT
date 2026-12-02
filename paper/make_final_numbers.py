@@ -111,7 +111,7 @@ def splits_table(sp: dict, num: dict) -> str:
         "\\begin{tabular}{@{}lrcccccccc@{}}\n\\toprule\n"
         " & & \\multicolumn{2}{c}{Loss} & \\multicolumn{5}{c}{Found (\\%)} \\\\\n"
         "\\cmidrule(lr){3-4}\\cmidrule(l){5-9}\n"
-        "Defects & $n$ & weighted & plain & Vacancy & Interst. & Antisite & Frenkel & All \\\\\n"
+        "Defects & $n$ & weighted & plain & Vacancy & Interst. & Antisite & Displ. & All \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n"
     )
 
@@ -119,7 +119,7 @@ def splits_table(sp: dict, num: dict) -> str:
 def results_table() -> str:
     """Found and restored in one table (the two tables of the long report, without repeats)."""
     res = json.loads((ROOT / "paper/data/pd_report_results.json").read_text())["kinds"]
-    label = dict(vacancy="Vacancy", interstitial="Interstitial", antisite="Antisite", frenkel="Frenkel pair")  # fmt: skip
+    label = dict(vacancy="Vacancy", interstitial="Interstitial", antisite="Antisite", frenkel="Displacement")  # fmt: skip
     methods = ("finder", "geometry", "bonds", "energy")
 
     def cell(d: dict, bold: bool, ci: bool) -> str:
@@ -140,13 +140,13 @@ def results_table() -> str:
         "% written by make_final_numbers.py\n"
         "\\begin{table}[t]\n\\centering\n"
         "\\caption{Test results (\\%). Found: the flagged atom lies within $1.5\\sigma$ of the "
-        "defect (for a Frenkel pair, of either end; the finder flags the displaced atom itself in "
+        "defect (for a displacement, of either end; the finder flags the displaced atom itself in "
         "\\pd{frenkel-exact-finder}\\%, the atom energy in \\pd{frenkel-exact-energy}\\%). "
         "Restored: the original glass is recovered after correcting the atoms at the flagged atom "
         "and minimising the energy. Brackets: 95\\% intervals. Bold: the best method. Only the atom "
         "energy uses the potential to flag the atom; every repair ends with minimisation. "
-        "Frenkel rates are over all \\pd{n-frenkel} Frenkel displacements; \\pd{fp-n-pair} of these "
-        "leave a Frenkel pair by the occupancy definition.}\n"
+        "Displacement rates are over all \\pd{n-frenkel} displacements; \\pd{fp-n-pair} of these "
+        "leave a vacancy--interstitial pair by the occupancy definition.}\n"
         "\\label{tab:found}\\label{tab:restored}\n\\footnotesize\\setlength{\\tabcolsep}{3pt}\n"
         "\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n"
         "Defect & $n$ & Learned finder & Cell size & Unlike neighb. & Atom energy & Reference \\\\\n"
