@@ -47,6 +47,7 @@ SEEDS = ROOT / "results/point_defects_seeds_20261114/seeds.json"
 ARCH = ROOT / "results/point_defects_architectures_20261115/architectures.json"
 AUC_BY_KIND = ROOT / "results/review_checks_20261201/glass_auc.json"
 RECEPTIVE = ROOT / "results/review_checks_20261201/receptive_field.json"
+TRAIN_FRENKEL = ROOT / "results/review_checks_20261201/train_frenkel_occupancy.json"
 ABLATION_ROWS = (  # run, what changed, compared with
     ("reference", "Reference: from denoiser, 4 layers, class weights", None),
     ("scratch", "Random starting weights", "reference"),
@@ -718,6 +719,11 @@ def main() -> None:
         rf = json.loads(RECEPTIVE.read_text())
         for k, v in rf["reached"].items():
             num[f"reach-{k}"] = f"{100 * v:.0f}"
+    if TRAIN_FRENKEL.exists():  # defect_occupancy.py --splits train
+        tf = json.loads(TRAIN_FRENKEL.read_text())["summary"]
+        num["train-frenkel-n"] = f"{tf['valid_rule1']:,}"
+        num["train-frenkel-nopair"] = f"{tf['not_a_frenkel_pair_pct_of_valid']:.0f}"
+        num["train-frenkel-undone"] = f"{tf['undone_pct']:.0f}"
     more_open = phys["kinds"]["vacancy"]["fraction_more_open_than_95pct_of_defect_free"]
     num["vacancy-open"] = f"{100 * more_open:.0f}"
     num["vacancy-closed"] = f"{100 * (1 - more_open):.0f}"

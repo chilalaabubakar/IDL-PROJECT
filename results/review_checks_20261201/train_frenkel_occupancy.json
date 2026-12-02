@@ -1,0 +1,28 @@
+{
+ "examples_valid_rule1": 6377,
+ "undone": {
+  "n": 1735,
+  "classes": {
+   "none": 1735
+  }
+ },
+ "real": {
+  "n": 4642,
+  "classes": {
+   "pair": 2152,
+   "close pair": 615,
+   "antisite-like": 1127,
+   "none": 142,
+   "complex": 606
+  }
+ },
+ "summary": {
+  "generated": 6400,
+  "valid_rule1": 6377,
+  "undone_pct": 27.2,
+  "pair": 2152,
+  "pair_pct_of_valid": 33.7,
+  "not_a_frenkel_pair_pct_of_valid": 66.3
+ },
+ "source": "data/ka2d_256_point_defects train split, regenerated with make_point_defects.py splits=[train] kinds=[frenkel]; max_force 5.675690750717166e-09 matches meta.json exactly"
+}

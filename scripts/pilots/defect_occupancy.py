@@ -53,9 +53,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--data", default="data/ka2d_256_point_defects")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--splits", nargs="+", default=["val", "test"],
+        help="which splits to classify; train.npz is not committed (see data/README.md)",
+    )
     args = ap.parse_args()
     out: dict = {"data": args.data, "classes": list(OCCUPANCY_CLASSES), "validation": {}}
-    for split in ("val", "test"):
+    for split in args.splits:
         data = load_point_defects(f"{args.data}/{split}.npz")
         undone = already_original(data["frenkel"]).numpy()
         res: dict = {}
