@@ -126,9 +126,9 @@ where $\lVert\cdot\rVert_L$ is the distance across the periodic box and $1.5\sig
 All models are listed in Table~\ref{tab:models}; Table~\ref{tab:shapes} gives the output shape and parameters of every block, and Figure~\ref{fig:network} the structure. The main network is a periodic EGNN~\citep{satorras2021egnn}. Atoms closer than $r_c=2.5\sigma$ are linked; $r_{ij}$ is the shortest vector between them across the box, expanded in 16 Gaussian radial functions (rbf) with a smooth cutoff $f_c$. Starting from an embedding of the species, $h_i^0=\mathrm{MLP}(E(t_i))\in\mathbb R^{128}$ with $E$ a learned table (the denoiser adds 64 random Fourier features of $\log\sigma_n$), each layer $\ell=1,\dots,4$, with its own weights, computes
 \begin{equation}
 \begin{aligned}
-m_{ij}^\ell&=\phi_e^\ell\big(h_i^{\ell-1},h_j^{\ell-1},\mathrm{rbf}(|r_{ij}|)\big)f_c(|r_{ij}|),\qquad
-h_i^\ell=h_i^{\ell-1}+\phi_h^\ell\Big(\mathrm{LN}^\ell(h_i^{\ell-1}),\tfrac{1}{K_0}\textstyle\sum_j g^\ell(m_{ij}^\ell)\,m_{ij}^\ell\Big),\\
-v_i^\ell&=\tfrac{1}{K_0}\textstyle\sum_j r_{ij}\,\phi_x^\ell(m_{ij}^\ell)f_c(|r_{ij}|).
+m_{ij}^\ell&=\phi_e^\ell\big(h_i^{\ell-1},h_j^{\ell-1},\mathrm{rbf}(|r_{ij}|)\big)\,f_c(|r_{ij}|),\\
+h_i^\ell&=h_i^{\ell-1}+\phi_h^\ell\Big(\mathrm{LN}^\ell(h_i^{\ell-1}),\ \tfrac{1}{K_0}\textstyle\sum_j g^\ell(m_{ij}^\ell)\,m_{ij}^\ell\Big),\\
+v_i^\ell&=\tfrac{1}{K_0}\textstyle\sum_j r_{ij}\,\phi_x^\ell(m_{ij}^\ell)\,f_c(|r_{ij}|),\qquad \ell=1,\dots,4.
 \end{aligned}
 \label{eq:layer}
 \end{equation}
