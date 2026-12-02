@@ -145,7 +145,7 @@ def results_table() -> str:
         "Restored: the original glass is recovered after correcting the atoms at the flagged atom "
         "and minimising the energy. Brackets: 95\\% intervals. Bold: the best method. Only the atom "
         "energy uses the potential to flag the atom; every repair ends with minimisation. "
-        "Frenkel rates are over all \\pd{n-frenkel} Frenkel operations; \\pd{fp-n-pair} of these "
+        "Frenkel rates are over all \\pd{n-frenkel} Frenkel displacements; \\pd{fp-n-pair} of these "
         "leave a Frenkel pair by the occupancy definition.}\n"
         "\\label{tab:found}\\label{tab:restored}\n\\footnotesize\\setlength{\\tabcolsep}{3pt}\n"
         "\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n"
