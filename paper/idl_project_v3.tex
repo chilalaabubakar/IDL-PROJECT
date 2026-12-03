@@ -84,6 +84,7 @@ A point defect is a missing, extra, displaced or exchanged atom. In a glass, whi
 \label{sec:method}
 
 \subsection{Dataset}
+\label{sec:data}
 
 \begin{figure}[t]
 \centering
@@ -107,7 +108,7 @@ cut and shifted at $2.5\sigma_{ab}$, with $\epsilon_{AA}=1$, $\epsilon_{AB}=1.5$
 
 \subsection{Problem definition}
 
-A glass is $G=(X,t)$ with positions $X=(x_1,\dots,x_N)$, $x_i\in[0,L)^2$, and species $t$. The defected, relaxed glass is $\tilde G=(\tilde X,\tilde t)$ with $\tilde N$ atoms. Every atom has a \emph{role} $y_i\in\{0,\dots,4\}$: intact, next to an empty site, extra atom, displaced atom, wrong species, known from the operation. The \emph{finder} $f_\theta$ maps $\tilde G$ to role probabilities $P\in[0,1]^{\tilde N\times5}$. For a defect of type $k$ with role $c(k)$ it flags the atom $\hat\imath=\arg\max_i P_{i,c(k)}$. With $S$ the defect site(s) (both ends for a displacement or an antisite),
+A glass is $G=(X,t)$ with positions $X=(x_1,\dots,x_N)$, $x_i\in[0,L)^2$, and species $t$. The defected, relaxed glass is $\tilde G=(\tilde X,\tilde t)$ with $\tilde N$ atoms. Every atom has a \emph{role} $y_i\in\{0,\dots,4\}$: intact, next to an empty site, extra atom, displaced atom, wrong species. The labels record the operation we applied; Section~\ref{sec:data} says what that leaves behind for a displacement. The \emph{finder} $f_\theta$ maps $\tilde G$ to role probabilities $P\in[0,1]^{\tilde N\times5}$. For a defect of type $k$ with role $c(k)$ it flags the atom $\hat\imath=\arg\max_i P_{i,c(k)}$. With $S$ the defect site(s) (both ends for a displacement or an antisite),
 \begin{equation}
 \text{found}=\mathbf{1}\Big[\min_{s\in S}\lVert \tilde x_{\hat\imath}-s\rVert_L<1.5\sigma\Big],\qquad
 \text{restored}=\mathbf{1}\big[\operatorname{relax}(\operatorname{correct}_k(\tilde G,\hat\imath))\equiv G\big],
