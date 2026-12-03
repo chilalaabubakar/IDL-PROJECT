@@ -65,7 +65,7 @@ METHOD = {  # fixed order: learned finder, the two structural measures, energy
 NAMES = {
     "vacancy": "Vacancy",
     "interstitial": "Interstitial",
-    "frenkel": "Frenkel pair",
+    "frenkel": "Displacement",
     "antisite": "Antisite",
 }
 BLUES = LinearSegmentedColormap.from_list(
@@ -540,7 +540,7 @@ def fig_network() -> None:
     y1, y2, bh = 3.2, 2.54, 0.58  # centre heights of the geometry and feature streams
     _titled(ax, 0.02, y1 - bh / 2, 0.98, bh, "Atom positions",
             [r"$x_i$ in a periodic box", r"(+ noise $\sigma_n\epsilon$)*"], INPUT)  # fmt: skip
-    _titled(ax, 0.02, y2 - bh / 2, 0.98, bh, "Per-atom inputs",
+    _titled(ax, 0.02, y2 - bh / 2, 0.98, bh, "Inputs",
             [r"species $t_i$ (A or B)", r"noise level $\sigma_n$*"], INPUT)  # fmt: skip
     _titled(ax, 1.2, y1 - bh / 2, 1.75, bh, "Periodic graph",
             [r"neighbours within $r_c$ = 2.5σ (about 22)", r"shortest vectors $r_{ij}$ across the box",
@@ -578,8 +578,8 @@ def fig_network() -> None:
     ax.text(0.17, top, r"One EGNN layer $\ell$  (117,890 parameters)", fontsize=7,
             fontweight="bold", va="top")  # fmt: skip
     ys = {"hi": 1.66, "hj": 1.43, "rbf": 1.2, "r": 0.89}
-    _chip(ax, 0.05, ys["hi"], 0.48, r"$h_i^\ell$", SCALAR)
-    _chip(ax, 0.05, ys["hj"], 0.48, r"$h_j^\ell$", SCALAR)
+    _chip(ax, 0.05, ys["hi"], 0.48, r"$h_i^{\ell-1}$", SCALAR)
+    _chip(ax, 0.05, ys["hj"], 0.48, r"$h_j^{\ell-1}$", SCALAR)
     _chip(ax, 0.05, ys["rbf"], 0.48, r"rbf$(|r_{ij}|)$", SCALAR)
     _chip(ax, 0.05, ys["r"], 0.48, r"$r_{ij}$", VECTOR)
     _op(ax, 0.75, 1.11, 0.42, 0.64, "$\\phi_e$\nMLP", SCALAR)
@@ -594,21 +594,21 @@ def fig_network() -> None:
     _op(ax, 2.52, 1.55, 0.34, 0.26, r"$\phi_h$", SCALAR)
     _line(ax, [(1.71, 1.48), (1.78, 1.68), (1.86, 1.68)])
     _line(ax, [(2.38, 1.68), (2.52, 1.68)])
-    _chip(ax, 2.98, 1.68, 0.42, r"$h_i^{\ell+1}$", SCALAR)
+    _chip(ax, 2.98, 1.68, 0.42, r"$h_i^{\ell}$", SCALAR)
     _line(ax, [(2.86, 1.68), (2.98, 1.68)])
     ax.text(2.69, 1.87, r"$h_i + \phi_h(\mathrm{LN}(h_i), \cdot)$", fontsize=5.5, ha="center",
             color=MUTED)  # fmt: skip
     # lower branch: one number per neighbour times the vector to that neighbour
     _op(ax, 1.86, 1.06, 0.36, 0.26, r"$\phi_x$", SCALAR)
     _line(ax, [(1.71, 1.38), (1.78, 1.19), (1.86, 1.19)])
-    _op(ax, 2.34, 0.76, 0.52, 0.26, r"$K_0^{-1}\Sigma_j\, r_{ij}\,w_{ij}$", VECTOR)
+    _op(ax, 2.34, 0.76, 0.52, 0.26, r"$K_0^{-1}\Sigma_j\, r_{ij}w_{ij}f_c$", VECTOR)
     _line(ax, [(2.22, 1.19), (2.6, 1.19), (2.6, 1.02)])
     ax.text(2.65, 1.105, r"$w_{ij}$", fontsize=5.5, color=MUTED, va="center")
     _line(ax, [(0.53, ys["r"]), (2.34, ys["r"])], colour=VECTOR[1])
     _chip(ax, 2.98, 0.89, 0.42, r"$v_i^\ell$", VECTOR)
     _line(ax, [(2.86, 0.89), (2.98, 0.89)], colour=VECTOR[1])
     _chip(ax, 0.05, 0.58, 0.3, "", SCALAR, h=0.12)
-    ax.text(0.4, 0.58, "unchanged when the glass is rotated", fontsize=5.8, va="center")
+    ax.text(0.4, 0.58, "unchanged by a shift or a quarter turn", fontsize=5.8, va="center")
     _chip(ax, 0.05, 0.38, 0.3, "", VECTOR, h=0.12)
     ax.text(0.4, 0.38, "vectors that turn with the glass", fontsize=5.8, va="center")
 
@@ -684,7 +684,7 @@ def fig_finders() -> None:
 
     ax = fig.add_subplot(right[0])
     kinds = ("vacancy", "interstitial", "antisite", "frenkel", "all")
-    labels = ("Vacancy", "Interst.", "Antisite", "Frenkel", "All")
+    labels = ("Vacancy", "Interst.", "Antisite", "Displ.", "All")
     step, width = 0.26, 0.215
     ax.set_xlim(-0.55, 4.55)
     ax.set_ylim(0, 80)

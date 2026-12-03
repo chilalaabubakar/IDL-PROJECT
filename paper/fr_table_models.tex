@@ -13,7 +13,7 @@ Model & Hidden layers & Parameters/hyper-parameters \\
 \addlinespace
 4layerEGNN\_Finder & $1\times\{$embedding$\}$, $\mathbf{4}\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Starting weights (\textbf{denoiser}, random) \\
 2layerEGNN\_Finder & $1\times\{$embedding$\}$, $2\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Class weights $w_c$ (\textbf{frequency}$^{\mathbf{-1/2}}$, none) \\
-1layerEGNN\_Finder & $1\times\{$embedding$\}$, $1\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Frenkel pairs in training (\textbf{all}, real only) \\
+1layerEGNN\_Finder & $1\times\{$embedding$\}$, $1\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Displacements in training (\textbf{all}, real only) \\
  & & Updates (2,000, 20,000, \textbf{60,000}); learning rate after 20,000 updates ($2\times10^{-4}$, $\mathbf{1\times10^{-4}}$); calibration (none, \textbf{logit adjustment}); seeds (\textbf{0}, 1, 2) \\
 \addlinespace
 4layerTransformer\_Finder & $1\times\{$embedding$\}$, $4\times\{$attention with distance bias (8 heads), feed-forward$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Starting weights (random); learning-rate warm-up (1,000 updates); updates (20,000); seeds (0, 1, 2) \\

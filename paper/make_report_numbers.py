@@ -54,7 +54,7 @@ ABLATION_ROWS = (  # run, what changed, compared with
     ("layers2", "Random starting weights, 2 layers (reach $5\\sigma$)", "scratch"),
     ("layers1", "Random starting weights, 1 layer (reach $2.5\\sigma$)", "scratch"),
     ("no_weights", "No class weights", "reference"),
-    ("real_only", "Without the Frenkel pairs that undid themselves", "reference"),
+    ("real_only", "Without the displacements that undid themselves", "reference"),
 )
 KINDS = ("vacancy", "interstitial", "antisite", "frenkel")  # the order of the tables
 LABEL = {
@@ -307,7 +307,7 @@ def experiments(K: dict) -> dict[str, str]:
         "\\label{tab:ablations}\n\\footnotesize\\setlength{\\tabcolsep}{3.2pt}\n"
         "\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}Xcccccll@{}}\n"
         "\\toprule\n"
-        "Setting & Size & Vacancy & Interst. & Antisite & Frenkel & All & Difference \\\\\n"
+        "Setting & Size & Vacancy & Interst. & Antisite & Displ. & All & Difference \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
     )
     num.update(stability(seeds))
@@ -592,7 +592,7 @@ def finders() -> dict[str, str]:
         "\\label{tab:finders}\n\\footnotesize\\setlength{\\tabcolsep}{3.2pt}\n"
         "\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}Xlrccccccl@{}}\n"
         "\\toprule\n"
-        "Finder & Start & Updates & Runs & Size & Vacancy & Interst. & Antisite & Frenkel & All "
+        "Finder & Start & Updates & Runs & Size & Vacancy & Interst. & Antisite & Displ. & All "
         "\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
     )
     return num

@@ -6,7 +6,7 @@
 \footnotesize\setlength{\tabcolsep}{3.2pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccccll@{}}
 \toprule
-Setting & Size & Vacancy & Interst. & Antisite & Frenkel & All & Difference \\
+Setting & Size & Vacancy & Interst. & Antisite & Displ. & All & Difference \\
 \midrule
 Reference: from denoiser, 4 layers, class weights & 0.52 & 63.0 & 30.7 & 41.7 & 38.7 & 43.8 $\pm$ 0.8 & -- \\
 \addlinespace
@@ -15,7 +15,7 @@ Random starting weights, 2 layers (reach $5\sigma$) & 0.29 & 13.8 & 26.5 & 20.8 
 Random starting weights, 1 layer (reach $2.5\sigma$) & 0.17 & 12.3 & 21.8 & 14.2 & 13.8 & 15.6 $\pm$ 1.5 & $-$6.2 (3 of 3) \\
 \addlinespace
 No class weights & 0.52 & 63.2 & 31.0 & 39.5 & 35.1 & 42.7 $\pm$ 1.0 & $-$1.2 (3 of 3) \\
-Without the Frenkel pairs that undid themselves & 0.52 & 64.7 & 30.8 & 40.2 & 38.0 & 43.8 $\pm$ 2.1 & 0.0 (2 of 3) \\
+Without the displacements that undid themselves & 0.52 & 64.7 & 30.8 & 40.2 & 38.0 & 43.8 $\pm$ 2.1 & 0.0 (2 of 3) \\
 \bottomrule
 \end{tabularx}
 \end{table}
