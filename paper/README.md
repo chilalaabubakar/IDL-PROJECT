@@ -44,8 +44,8 @@ cd paper && latexmk -pdf -outdir=build idl_project_v5.tex && cp build/idl_projec
 ```
 
 `v5_table_models.tex` is `fr_table_models.tex` without the repair network. The no-credits
-variant is built as for the final report, with `-jobname=idl_project_v5_no_credits`. The report
-points readers to the tag `final-report-v5`, to be set on the commit that holds this version.
+variant is built as for the final report, with `-jobname=idl_project_v5_no_credits`. Its Code
+and data paragraph points readers to this repository.
 
 The main text (title to Conclusions) fits in 10 pages, as the course rubric asks; Contributions,
 Code and data and References follow on pages 11 to 13. To fit, it leaves out the answer to the
