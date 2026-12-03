@@ -121,7 +121,7 @@ The type of defect is given. $\operatorname{correct}_k$ then does one of four th
 \item \textbf{Vacancy.} Add an atom of the missing species at the most open point within $1.5\sigma$ of $\hat\imath$.
 \item \textbf{Interstitial.} Remove $\hat\imath$.
 \item \textbf{Displacement.} Move $\hat\imath$ to an open point nearby. The candidates are the most open points $1$--$3.2\sigma$ away, at most 8 of them, each at least $0.6\sigma$ from the others. The finder picks one: the point whose neighbours score highest on the role \emph{next to an empty site}.
-\item \textbf{Antisite.} Swap one A--B pair back. Start from the atoms within $1.5\sigma$ of $\hat\imath$; each unlike-species neighbour within $1.6\sigma$ of those makes a candidate pair. The finder scores every atom for wrong species. We swap the pair with the highest total. If there is no candidate, nothing is swapped.
+\item \textbf{Antisite.} Swap one A--B pair back. Take the atoms within $1.5\sigma$ of $\hat\imath$. For each one, pair it with every neighbour of the other species within $1.6\sigma$. The finder scores every atom for wrong species. Swap the pair whose two scores add up highest. If no pair is found, nothing is swapped.
 \end{itemize}
 
 \subsection{Model description}
