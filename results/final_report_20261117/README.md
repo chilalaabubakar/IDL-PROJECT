@@ -27,6 +27,7 @@ used by `paper/make_final_numbers.py`, `paper/make_final_figures.py` and `paper/
 | Unlike neighbours | 28.9 | 29.2 | 26.3 | 8.0 |
 | Atom energy | 29.6 | 10.4 | 3.5 | 3.6 |
 
-Every method loses most of its advantage when the atoms are shaken; the count of unlike
-neighbours is the most robust up to 0.05 sigma, the atom energy the least. The finders were
-trained only on perfectly relaxed glasses.
+Most methods lose most of their advantage when every atom is shaken by 0.02 sigma. Two change
+little: the EGNN trained from random weights (43.9 to 42.4) and the count of unlike neighbours
+(28.9 to 29.2). The atom energy drops most. The finders were trained only on perfectly relaxed
+glasses.
