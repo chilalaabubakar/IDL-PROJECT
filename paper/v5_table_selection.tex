@@ -1,0 +1,27 @@
+% written by make_v5_numbers.py
+\begin{table}[t]
+\centering
+\caption{Model selection. Every trained finder labels the \pd{sel-n-val} real validation defects (calibrated); the table gives the share found (\%). Rows with three runs are the mean over three random seeds, with the spread (standard deviation) after the $\pm$. The finder is chosen by the validation column in bold; the last column, test defects, was not used to choose. Lower block: short runs that change one setting (ablations).}
+\label{tab:selection}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xllccccccc@{}}
+\toprule
+ & & & & \multicolumn{5}{c}{Validation (found, \%)} & Test \\
+\cmidrule(lr){5-9}\cmidrule(l){10-10}
+Finder & Start & Updates & Runs & Vac. & Int. & Anti. & Displ. & All & All \\
+\midrule
+EGNN (main finder) & denoiser & 60,000 & 1 & 56.5 & 48.5 & 54.5 & 47.8 & 52.2 & 54.0 \\
+EGNN & denoiser & 20,000 & 1 & 58.0 & 47.0 & 50.5 & 46.3 & 50.8 & 50.3 \\
+EGNN & random & 20,000 & 3 & 54.3 & 32.2 & 42.7 & 46.3 & 43.6 $\pm$ 0.9 & 43.5 \\
+Transformer & random & 20,000 & 3 & 58.0 & 48.5 & 57.0 & 50.0 & \textbf{53.7 $\pm$ 1.0} & 53.6 \\
+CNN & random & 20,000 & 3 & 56.5 & 49.5 & 56.0 & 45.3 & 52.4 $\pm$ 0.7 & 54.0 \\
+\addlinespace
+EGNN (reference) & denoiser & 2,000 & 3 & 56.2 & 34.3 & 43.0 & 44.3 & 44.5 $\pm$ 0.8 & 43.8 \\
+EGNN & random & 2,000 & 3 & 12.2 & 26.8 & 27.2 & 22.6 & 22.2 $\pm$ 3.2 & 21.9 \\
+EGNN, 2 layers & random & 2,000 & 3 & 11.3 & 27.0 & 23.2 & 21.9 & 20.8 $\pm$ 3.3 & 20.6 \\
+EGNN, 1 layer & random & 2,000 & 3 & 8.3 & 21.8 & 14.8 & 16.7 & 15.3 $\pm$ 2.0 & 15.6 \\
+EGNN, no class weights & denoiser & 2,000 & 3 & 55.2 & 35.3 & 35.7 & 41.0 & 41.9 $\pm$ 1.1 & 42.7 \\
+EGNN, undone displ.\ left out & denoiser & 2,000 & 3 & 55.5 & 34.7 & 42.5 & 47.5 & 44.8 $\pm$ 0.9 & 43.8 \\
+\bottomrule
+\end{tabularx}
+\end{table}

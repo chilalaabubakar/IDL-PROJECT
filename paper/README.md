@@ -26,6 +26,27 @@ cd paper && latexmk -pdf -outdir=build -jobname=final_report_no_credits \
 cp build/final_report_no_credits.pdf .
 ```
 
+`idl_project_v5.tex` / `idl_project_v5.pdf`: **the final course report, revised after the
+review of the v4 draft** (`idl_project_v3.tex`). Finding only: the repair of defects is left
+out. It explains why the EGNN layer is equivariant (following Satorras et al. 2021) with one
+notation for all equations, chooses the finder on validation among 29 trained candidates, and
+counts its false negatives and false positives. It adds to the numbers above:
+
+```bash
+python scripts/pilots/finder_selection.py --out results/finder_selection_20261203   # ~1.5 h
+python scripts/pilots/finder_errors.py --out results/finder_errors_20261203/transformer_s1 \
+    --finder results/kaggle_arch_20261115-0225Z/training/attention_s1/ema.pt         # ~5 min
+python scripts/pilots/finder_errors.py --out results/finder_errors_20261203/egnn_from_denoiser
+python scripts/pilots/equivariance_check.py --out results/finder_errors_20261203/symmetry.json
+python paper/make_v5_numbers.py    # v5_numbers.tex, v5_table_found/selection/errors.tex
+python paper/make_v5_figures.py    # figures/v5_fig_network, figures/v5_fig_errors
+cd paper && latexmk -pdf -outdir=build idl_project_v5.tex && cp build/idl_project_v5.pdf .
+```
+
+`v5_table_models.tex` is `fr_table_models.tex` without the repair network. The no-credits
+variant is built as for the final report, with `-jobname=idl_project_v5_no_credits`. The report
+points readers to the tag `final-report-v5`, to be set on the commit that holds this version.
+
 `npj_manuscript.tex` / `npj_manuscript.pdf` and `npj_supplementary.tex` /
 `npj_supplementary.pdf`: **the journal manuscript** for npj Computational Materials (Article:
 abstract, introduction, results, discussion, methods; four figures and two tables in the main

@@ -1,0 +1,389 @@
+\documentclass[10pt]{article}
+% Final report of the 11-785 course project (v5: finder only, revised after the review of the v4 draft).
+% Numbers marked \pd{...} come from pd_numbers.tex (make_report_numbers.py) and
+% fr_numbers.tex (make_final_numbers.py) and v5_numbers.tex (make_v5_numbers.py); tables likewise.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\newcommand{\repo}{\url{https://github.com/chilalaabubakar/IDL-PROJECT}}
+\makeatletter
+\newcommand{\pd}[1]{\@ifundefined{pd@#1}{\textcolor{red}{[#1]}}{\csname pd@#1\endcsname}}
+\newcommand{\pdset}[2]{\expandafter\gdef\csname pd@#1\endcsname{#2}}
+\@secpenalty=0 % do not end a page early just because a section follows
+\makeatother
+\IfFileExists{pd_numbers.tex}{\input{pd_numbers}}{}
+\IfFileExists{fr_numbers.tex}{\input{fr_numbers}}{}
+\IfFileExists{v5_numbers.tex}{\input{v5_numbers}}{}
+
+\title{Finding Point Defects in a Model Glass with Deep Learning\\[4pt] \large Final project report, 11-785 Introduction to Deep Learning}
+
+\author{
+  Stacy Cheruto \quad Nicholaus Ladislaus \quad Abubakar Chilala\\ Gentille Uwera \quad Michel Sangwa \quad Boniface Godwin$^{\dagger}$\\[2pt]
+  College of Engineering, Carnegie Mellon University Africa\\
+  {\small\texttt{\{ccheruto, eladisla, achilala, guwera, sbmichel, bgodwin\}@andrew.cmu.edu}}\\
+  {\small $^{\dagger}$Teaching assistant supervising this project}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A point defect is a missing, extra, displaced or exchanged atom. In a glass, which has no regular pattern, the atoms settle around a defect and largely hide it. We ask whether a neural network can find it from the positions and species of the atoms alone. We make the four standard point defects in a simulated two-dimensional glass, so the answer is known, and train three kinds of network to label the role of every atom: an E($n$)-equivariant graph neural network (EGNN), first trained to remove noise from defect-free glasses, a transformer and a convolutional network. We show from the layer equations why the EGNN's outputs stay the same, or turn with the glass, under every symmetry of the periodic box, and confirm it to round-off. Of \pd{sel-n} trained finders, compared on validation defects only, we choose a transformer. On \pd{n-test} unseen test defects it finds \pd{chosen-found-vacancy}\% of vacancies, \pd{chosen-found-interstitial}\% of interstitials, \pd{chosen-found-antisite}\% of antisites and \pd{chosen-found-frenkel}\% of displacements, \pd{chosen-lead-min}--\pd{chosen-lead-max} points more than the best of four classical measures for the first three types, and as many as the EGNN. We count its false negatives and false positives. A missed defect is flagged several atom diameters away, in \pd{err-test-all-missenergy}\% of cases on one of the 10\% highest-energy atoms of the glass, while a flag with probability above one half is almost always right; checking three atoms instead of one finds \pd{err-test-all-top3}\%. Asked only whether a glass holds a defect, the finder is weak (area under the ROC curve \pd{glass-cal-test-all-auc}), and every threshold trades false alarms against misses. All networks lose most of their lead when the atoms are slightly shaken.
+\end{abstract}
+
+\section{Overview and context}
+\label{sec:overview}
+
+\textbf{The problem.} Every solid has faults in the arrangement of its atoms. The simplest are \emph{point defects}~\citep{kittel2005,was2017}: a \emph{vacancy} (an atom missing), an \emph{interstitial} (an extra atom squeezed in), a \emph{vacancy--interstitial pair} (an atom knocked into a gap nearby, leaving a vacancy behind; in a crystal, a Frenkel pair) and an \emph{antisite} (two atoms of different kinds that have exchanged places). They decide how atoms move through a material, how it ages and how it stands up to radiation. A \emph{glass} has no repeating pattern~\citep{zachariasen1932}. When a defect is made in a glass, the atoms around it shift until the forces on them balance again (the glass \emph{relaxes}), and the fault spreads over a few tens of atoms. Finding it is the first step of any study of what it does.
+
+\textbf{Why deep learning.} Classical measures look at one atom at a time (its room, its unlike neighbours, its energy). They are weak in a glass, which is full of loose and high-energy places that are not defects, and the energy needs the interatomic potential, unknown for many materials and absent for structures seen in a microscope~\citep{huang2012}. A network that has learned what normal glass looks like could read the faint pattern a relaxed defect leaves on many atoms, from positions and species alone.
+
+\textbf{Question and objectives.} Can a neural network find relaxed point defects in a glass from the atoms alone? Defects are made by hand in a simulated glass, so the answer is exact. We set three objectives:
+\textbf{O1 Find:} locate the defect more often than classical measures, on defects never seen in training.
+\textbf{O2 Know the errors:} measure the finder's false negatives (defects it misses) and false positives (atoms or whole glasses it calls defective when they are not).
+\textbf{O3 Choose the model:} select the best finder among the networks and settings we trained using validation defects only, and show that training is stable and repeatable.
+
+\textbf{From the midterm to this report.} Our midterm model \emph{placed} self-defined defects. The reviewers asked whether a model can make a requested defect while keeping the material realistic and stable; our measurements say no (Appendix~\ref{app:midterm}), and standard defects need no learned model to be made. We therefore make the standard defects with physics, every structure an energy minimum of the true potential, and use learning to find them.
+
+\section{Related work and background}
+\label{sec:related}
+
+\textbf{Point defects made in model glasses.} Bennett et al.\ removed atoms from a Lennard-Jones glass and found that most holes close on relaxation~\citep{bennett1979}; Delaye and Limoge found that some stay open~\citep{delaye1993}. Laakkonen and Nieminen~\citep{laakkonen1988} are closest to us: they inserted vacancies and interstitials in a one-species glass and identified them with two classical measures, the empty space (vacancies) and the local pressure on each atom (interstitials).
+
+\textbf{Structural indicators, classical and learned.} The Voronoi cell of each atom is the standard structural probe of a glass~\citep{starr2002}. Learned indicators find particles about to move~\citep{cubuk2015,richard2020}, vacancy-like motifs in metallic glasses~\citep{yuan2023}, coordination defects in amorphous silicon~\citep{morrow2024} and tunnelling defects~\citep{ciarella2023}. In all of these the defect is defined by the rule that finds it or by later motion, so there is no independent exact answer.
+
+\textbf{Denoising as pre-training.} Diffusion models~\citep{ho2020ddpm,song2021sde} learn to remove noise. DM2~\citep{yang2026dm2} trains a graph network to undo random shifts of the atoms of a glass; we reuse its training as our first stage. Learning to remove noise is learning the gradient of the log-density~\citep{vincent2011,efron2011}, which for atoms in thermal equilibrium points along the forces; Zaidi et al.~\citep{zaidi2023} used this to pre-train networks for molecules. Hsu et al.~\citep{hsu2024denoising} and Fang et al.~\citep{fang2026} used denoisers to find point defects in \emph{crystals}, where the lattice gives the answer.
+
+\textbf{Networks for atoms and pictures.} Message-passing networks~\citep{gilmer2017mpnn} treat atoms as nodes of a graph that exchange messages with their neighbours. Networks that see only distances, such as SchNet~\citep{schutt2018schnet}, give outputs that do not change when the input is turned. The EGNN of Satorras et al.~\citep{satorras2021egnn} adds a vector channel that turns with the input, using only distances and relative positions (Section~\ref{sec:equivariance}); NequIP~\citep{batzner2022nequip} reaches the same with spherical harmonics, at a higher cost. Transformers~\citep{vaswani2017,ying2021graphormer} let every atom attend to every other; the U-Net~\citep{ronneberger2015unet} labels every pixel of an image.
+
+\textbf{How these choices set our metric and baselines.} Defect-locating studies score a prediction by its distance to the true defect~\citep{fang2026}; likewise, a defect counts as \emph{found} when the flagged atom lies within one neighbour shell of the true site. The classical baselines follow the same sources: empty space~\citep{starr2002,laakkonen1988}, local pressure~\citep{laakkonen1988}, per-atom energy, and unlike neighbours, which track the strong A--B attraction of our mixture~\citep{kob1995}. All methods are compared on the same test defects with paired tests, as in~\citep{richard2020}. \textbf{The gap:} learned locators have been scored against exact answers only in crystals; no study measures how well a learned model locates relaxed point defects in a glass, including faults in chemical order, against classical measures on the same unseen defects, or reports how often it is wrong.
+
+\section{Methodology}
+\label{sec:method}
+
+\textbf{Notation.} Bold letters are vectors in the plane that turn when the glass is turned: positions $\mathbf x_i$, the vector $\mathbf r_{ij}$ from atom $i$ to atom $j$, and the vector outputs $\mathbf v_i^\ell$ and $\mathbf d_i$ of the network. Plain letters are numbers or lists of numbers that do not turn: distances $r_{ij}=\lVert\mathbf r_{ij}\rVert$, species $t_i$, features $h_i$, messages $m_{ij}$, probabilities $P_i$. A superscript $\ell$ on $h$, $m$, $e$ or $\mathbf v$ counts the network layers ($h_i^4$: the features after layer 4), never a power.
+
+\subsection{Dataset}
+\label{sec:data}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.64\linewidth]{figures/pd_fig1_defects.pdf}
+\caption{The four point defects (the input of the finder). Top: the original glass and the operation ($\times$ removed, $+$ added, arrow: moved, two rings: species exchanged). Bottom: after relaxation; arrows show atoms moved by more than $0.1\sigma$. In the vacancy, neighbours have moved into the empty place.}
+\label{fig:defects}
+\end{figure}
+
+We built the dataset ourselves~\citep{glassdefects2026} from the two-dimensional Kob--Andersen glass~\citep{kob1995,bruning2009}: 65\% large A and 35\% small B atoms in a square box of side $L$ that repeats in both directions (periodic boundaries). For two atoms, $\mathbf r_{ij}=\mathbf x_j-\mathbf x_i$ is taken to the nearest periodic copy of atom $j$, and $r_{ij}=\lVert\mathbf r_{ij}\rVert$ is their distance. The energy of a glass is a sum over pairs,
+\begin{equation}
+U=\sum_{i<j}u_{t_it_j}(r_{ij}),\qquad u_{ab}(r)=4\varepsilon_{ab}\Big[\Big(\frac{\sigma_{ab}}{r}\Big)^{12}-\Big(\frac{\sigma_{ab}}{r}\Big)^{6}\Big],
+\label{eq:potential}
+\end{equation}
+where $t_i\in\{A,B\}$ is the species of atom $i$ and $u_{ab}$ the Lennard-Jones energy of a pair of species $a$ and $b$: the first term repels atoms that come too close, the second attracts them at longer range. $\varepsilon_{ab}$ sets the depth of the attraction and $\sigma_{ab}$ the size of the pair: $\varepsilon_{AA}=1$, $\varepsilon_{AB}=1.5$, $\varepsilon_{BB}=0.5$, $\sigma_{AA}=1$, $\sigma_{AB}=0.8$, $\sigma_{BB}=0.88$. The strong A--B attraction ($\varepsilon_{AB}>\varepsilon_{AA}$) is what keeps the mixture from crystallising. $u_{ab}$ is cut at $2.5\sigma_{ab}$ and shifted to zero there. Lengths are in units of $\sigma=\sigma_{AA}$ and energies in units of $\varepsilon_{AA}$. With LAMMPS~\citep{thompson2022lammps} we melt $N=256$ atoms in a box of side $L=14.6\sigma$ at temperature $T=2$, cool at a rate of $10^{-2}$ per time unit to $T=0.01$ and minimise $U$. This gives 800 training, 100 validation and 100 test glasses. Each defect is made by one operation, after which the glass is relaxed again with the FIRE minimiser~\citep{bitzek2006fire} (Figure~\ref{fig:defects}): remove one atom (vacancy, 255 atoms); add a small B atom at the most open point within $2\sigma$ of a random position (interstitial, 257 atoms); move one atom to the most open point $1.2$--$3\sigma$ away (displacement); exchange an A atom and its nearest B atom (antisite). Each training glass gets 8 defects of each type (6,400 per type), each validation and test glass 2 (200 per type). An example is kept only if it passes its own check and leaves no two atoms closer than $0.56\sigma$.
+
+\textbf{What the four defects mean in a glass.} A glass has no lattice to fix what counts as a site or a gap, so we define each defect by the operation that makes it, as the amorphous literature does~\citep{bennett1979,pedersen2020,laakkonen1988,laakkonen1990,marchenko2019}. A displaced atom need not leave ``anything analogous to a Frenkel pair''~\citep{laakkonen1990}. We therefore check what each displacement leaves. As for a Frenkel pair in a crystal, we give every atom to its nearest site, taking the atoms of the relaxed defect-free glass as the sites: a displacement leaves a vacancy--interstitial pair when exactly one site is empty and one holds two atoms, more than one neighbour shell ($1.4\sigma_{ab}$) apart. In \pd{occ-undone-n} of the 200 test displacements the glass relaxed back to its original structure, because the moved atom pushed a neighbour of the same species into the hole; the rule finds no defect in all of them. We exclude those, which leaves \pd{n-test} test defects; of the remaining \pd{n-frenkel} displacements, \pd{fp-n-pair} contain a vacancy--interstitial pair. The same check removes 66 validation displacements, leaving 734 validation defects.
+
+\textbf{Physical checks of the data.} Every glass is relaxed until the largest force is below $10^{-8}$ (an energy minimum). A glass is rejected if it crystallises, if two atoms end up closer than $0.56\sigma$, or if its energy is an outlier; none of the 1,000 glasses was. \pd{vacancy-open}\% of the vacancies stay more open than 95\% of the places in defect-free glass; in the rest, neighbours have moved in~\citep{bennett1979,delaye1993}. Displacements and antisites raise the energy in \pd{energy-up-frenkel}\% and \pd{energy-up-antisite}\% of cases.
+
+\subsection{Problem definition}
+\label{sec:problem}
+
+A relaxed defected glass has $\tilde N$ atoms with positions $\mathbf x_i$ and species $t_i$. Every atom has a \emph{role} $y_i\in\{0,1,2,3,4\}$: 0 intact, 1 next to an empty site, 2 extra atom, 3 displaced atom, 4 wrong species. The \emph{finder} is a network that gives every atom a probability for each role, $P_i=(P_{i0},\dots,P_{i4})$ with $\sum_cP_{ic}=1$. For a defect of type $k$ we look at the role $c(k)$ that belongs to it (vacancy: 1, interstitial: 2, displacement: 3, antisite: 4) and \emph{flag} the atom the finder rates most likely to have that role, $\hat\imath=\arg\max_iP_{i\,c(k)}$. Let $\mathcal S$ be the positions of the defect sites: where the atom was removed, where it was added, both ends of a displacement, or both exchanged atoms. The defect is \emph{found} when the flagged atom is within one neighbour shell of a site,
+\begin{equation}
+\text{found}=\mathbf 1\Big[\min_{\mathbf x'\in\mathcal S}\lVert\mathbf x_{\hat\imath}-\mathbf x'\rVert<1.5\sigma\Big],
+\label{eq:found}
+\end{equation}
+where $\mathbf 1[\cdot]$ is 1 when the condition holds and 0 otherwise, and the distance is taken across the periodic box. A randomly chosen atom is that close only \pd{chance-min}--\pd{chance-max}\% of the time. The type of defect is given here; Section~\ref{sec:test} also asks the finder whether a glass has a defect at all, which needs no type.
+
+\subsection{Model: a periodic EGNN}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/v5_fig_network.pdf}
+\caption{The model. (a)~One network with two heads. The positions define a periodic graph, the species (and, for the denoiser, the noise level $s$) the starting features; four EGNN layers turn them into 128 features $h_i^4$ and a vector $\mathbf d_i$ for every atom. The vector head is used only to train the denoiser; the finder uses the role head. (b)~One EGNN layer (Equation~\ref{eq:layer}). Blue: numbers that do not change when the glass is shifted, turned, mirrored or renumbered. Orange: vectors that turn with the glass. Positions enter the blue part only through distances $r_{ij}$, and the orange part only as $\mathbf r_{ij}$ times a blue weight. (c)~Training order: the denoiser is trained first, without labels, and its weights start the finder.}
+\label{fig:network}
+\end{figure}
+
+\input{v5_table_models}
+\input{fr_table_shapes}
+
+All models are listed in Table~\ref{tab:models} and their blocks in Table~\ref{tab:shapes}. The main network is an E($n$)-equivariant graph neural network (EGNN)~\citep{satorras2021egnn} adapted to the periodic box (Figure~\ref{fig:network}).
+
+\textbf{Graph and inputs.} Atom $j$ is a neighbour of atom $i$, $j\in\mathcal N(i)$, when $r_{ij}<r_c=2.5\sigma$; an atom has about 22 neighbours. Each distance is described by 16 Gaussian functions, $\mathrm{rbf}(r_{ij})\in\mathbb R^{16}$ with entries $\exp[-((r_{ij}-\mu_k)/0.156\sigma)^2]$ and centres $\mu_k$ evenly spaced from 0 to $r_c$, and is weighted by a smooth cutoff $f_c(r)=\tfrac12[\cos(\pi r/r_c)+1]$, which falls to zero at $r_c$ so that a neighbour enters or leaves the sums smoothly. Each atom starts from its species: $h_i^0=\mathrm{MLP}(E_{t_i})\in\mathbb R^{128}$, where $E_A$ and $E_B$ are two learned vectors; the denoiser also adds a learned function of the noise level $s$. MLP is a two-layer network with the SiLU activation.
+
+\textbf{One layer.} Each layer $\ell=1,\dots,4$ has its own weights and computes, for every atom $i$ and every neighbour $j\in\mathcal N(i)$,
+\begin{subequations}
+\label{eq:layer}
+\begin{align}
+m_{ij}^\ell&=\phi_e^\ell\big(h_i^{\ell-1},\,h_j^{\ell-1},\,\mathrm{rbf}(r_{ij})\big)\,f_c(r_{ij}) &&\text{message from $j$ to $i$,}\label{eq:msg}\\
+e_{ij}^\ell&=\mathrm{sigmoid}\big(a_\ell^{\top}m_{ij}^\ell+b_\ell\big) &&\text{weight of that message, in $(0,1)$,}\label{eq:gate}\\
+h_i^\ell&=h_i^{\ell-1}+\phi_h^\ell\Big(\mathrm{LN}(h_i^{\ell-1}),\ \frac{1}{K_0}\sum_{j\in\mathcal N(i)}e_{ij}^\ell\,m_{ij}^\ell\Big) &&\text{new features of $i$,}\label{eq:feat}\\
+\mathbf v_i^\ell&=\frac{1}{K_0}\sum_{j\in\mathcal N(i)}\mathbf r_{ij}\;\phi_x^\ell(m_{ij}^\ell)\,f_c(r_{ij}) &&\text{vector of $i$.}\label{eq:vec}
+\end{align}
+\end{subequations}
+$\phi_e^\ell$ ($272\to128\to128$), $\phi_h^\ell$ ($256\to128\to128$) and $\phi_x^\ell$ ($128\to128\to1$) are MLPs; $a_\ell\in\mathbb R^{128}$ and $b_\ell$ are learned; LN is layer normalisation; $K_0=24$ is a fixed divisor close to the number of neighbours, so the sums stay of order one. In words: (\ref{eq:msg}) a message is computed from the features of both atoms and their distance; (\ref{eq:gate}) a learned gate decides how much it counts; (\ref{eq:feat}) atom $i$ adds the weighted average of its incoming messages to its features; (\ref{eq:vec}) every neighbour pulls on atom $i$ along the line between them, with a strength $\phi_x^\ell(m_{ij}^\ell)$ learned from the message. The positions never change inside the network, so $\mathbf r_{ij}$ is the same in all layers.
+
+\textbf{Heads.} The denoiser outputs the vector $\mathbf d_i=\sum_{\ell=1}^4\mathbf v_i^\ell$. The finder outputs five numbers (logits) from the last features, $z_i=W_2\,\mathrm{SiLU}(W_1h_i^4+c_1)+c_2\in\mathbb R^5$ ($W_1$: $128\times128$, $W_2$: $5\times128$), and turns them into role probabilities with a calibrated softmax (Equation~\ref{eq:calib}). Four layers of reach $2.5\sigma$ connect an atom to atoms up to $10\sigma$ away; counted along the graph, the share of the glass an atom's label can depend on is \pd{reach-1}\% after one layer, \pd{reach-2}\% after two, \pd{reach-3}\% after three and \pd{reach-4}\% after four.
+
+\subsection{What makes the layer equivariant}
+\label{sec:equivariance}
+
+\textbf{What we want.} Turning, mirroring or shifting a glass, or numbering its atoms differently, does not change which atom is a defect. Write such a change as $g$: $\mathbf x_i\mapsto Q\mathbf x_i+\mathbf t$ with $Q$ a $2\times2$ rotation or mirror matrix ($Q^{\top}Q=I$) and $\mathbf t$ a shift, together with a renumbering of the atoms. A network output is \emph{invariant} if $g$ leaves it unchanged, and \emph{equivariant} if it changes in the same way as the input~\citep{satorras2021egnn}. Role probabilities should be invariant, $P_i(gX)=P_i(X)$. A predicted shift of an atom, the output of the denoiser, should be equivariant: $\mathbf d_i(gX)=Q\,\mathbf d_i(X)$. (Renumbering only renumbers the outputs; we take $i$ to mean the same atom before and after.)
+
+\textbf{A regular graph network does not guarantee this.} In a standard message-passing network~\citep{gilmer2017mpnn} (Equation~2 of~\citep{satorras2021egnn}), $m_{ij}=\phi_e(h_i,h_j,a_{ij})$ and $h_i\leftarrow\phi_h(h_i,\sum_jm_{ij})$, where $a_{ij}$ is whatever describes the pair. If the coordinates $\mathbf x_i$ or the vectors $\mathbf r_{ij}$ go into $a_{ij}$ or $h_i$, the MLPs mix their two components freely: turning the glass changes the input, and the output changes in a way the network can only learn approximately, from many turned copies of each glass. If only distances go in, the network is invariant, as in SchNet~\citep{schutt2018schnet}, but it cannot output a vector that turns with the glass.
+
+\textbf{The EGNN rules.} The layer of Satorras et al.\ (their Equations~3--6) is
+\begin{equation}
+m_{ij}=\phi_e\big(h_i,h_j,\lVert\mathbf x_i-\mathbf x_j\rVert^2\big),\qquad
+\mathbf x_i\leftarrow\mathbf x_i+C\sum_{j\neq i}(\mathbf x_i-\mathbf x_j)\,\phi_x(m_{ij}),\qquad
+h_i\leftarrow\phi_h\Big(h_i,\sum_{j\neq i}m_{ij}\Big),
+\label{eq:egcl}
+\end{equation}
+with $C$ a constant (we leave out their optional edge attributes, which we do not use). It differs from the regular network in two rules about where positions may enter. \emph{Rule 1:} inside the MLPs $\phi_e,\phi_h,\phi_x$, positions appear only as distances, which no rotation, mirror, shift or renumbering changes. \emph{Rule 2:} a vector is formed only as a sum of relative vectors $\mathbf x_i-\mathbf x_j$, each multiplied by a number computed under Rule 1. This sum is linear in the vectors, so a rotation applied to all of them can be taken out in front of it, and the shift $\mathbf t$ cancels in every difference.
+
+\textbf{Our layer follows both rules.} Equation~\ref{eq:layer} maps term by term onto Equation~\ref{eq:egcl}. The message (\ref{eq:msg}) sees $r_{ij}$ through $\mathrm{rbf}$ instead of $\lVert\mathbf x_i-\mathbf x_j\rVert^2$ (any function of the distance is allowed by Rule 1). The gate (\ref{eq:gate}) is the edge weight $e_{ij}=\phi_{\mathrm{inf}}(m_{ij})$ of their Section~3.3. The vector (\ref{eq:vec}) is their coordinate update with $\mathbf r_{ij}=\mathbf x_j-\mathbf x_i$ (the opposite sign, which $\phi_x$ absorbs) and $C=1/K_0$. Four things differ, none of which breaks a rule: $\mathbf r_{ij}$ is taken across the periodic box; a smooth cutoff of the distance limits the neighbours; the feature update adds a residual connection and layer normalisation, which act on invariant numbers only; and the positions are not moved between layers. Instead, each layer's sum is kept as $\mathbf v_i^\ell$ and the four are added.
+
+\textbf{Proof.} Apply $g$. Every relative vector becomes $Q\mathbf r_{ij}$ ($\mathbf t$ cancels; for the periodic box, see the next paragraph), so every distance $r_{ij}$, and with it $\mathrm{rbf}(r_{ij})$ and $f_c(r_{ij})$, is unchanged. The starting features $h_i^0$ depend only on species, so they are unchanged. Suppose $h^{\ell-1}$ is unchanged. Then $m_{ij}^\ell$, $e_{ij}^\ell$ and $h_i^\ell$ are unchanged, because (\ref{eq:msg})--(\ref{eq:feat}) contain nothing else; and
+\begin{equation}
+\mathbf v_i^\ell(gX)=\frac{1}{K_0}\sum_{j}(Q\mathbf r_{ij})\,\phi_x^\ell(m_{ij}^\ell)\,f_c(r_{ij})=Q\,\mathbf v_i^\ell(X).
+\label{eq:proof}
+\end{equation}
+By induction over $\ell=1,\dots,4$, the features $h_i^4$ and therefore the role probabilities $P_i$ are invariant, and $\mathbf d_i=\sum_\ell\mathbf v_i^\ell$ is equivariant. The sums run over neighbours, whose order does not matter, so renumbering the atoms renumbers the outputs in the same way.
+
+\textbf{The periodic box.} Satorras et al.\ prove equivariance for every rotation. A periodic glass does not have every rotation as a symmetry: the copies of the box sit on a square grid, and $\mathbf r_{ij}$ points to the nearest copy. A rotation or mirror keeps the nearest copies, and so the neighbour lists, exactly when it maps that grid onto itself. For a square box these are the four quarter turns and four mirrors. Turning a periodic glass by, say, $30^\circ$ makes a different periodic glass. The network therefore keeps every symmetry the periodic glass has: any shift (also across the box edge), the eight turns and mirrors, and any renumbering. We checked this on 20 test glasses (5 of each type) with each of the eight turns and mirrors, each combined with a random shift and a random renumbering, in double precision: the finder's probabilities changed by at most \pd{sym-finder}, its flagged atom never changed, and the denoiser's output differed from $Q\,\mathbf d_i$ by at most \pd{sym-den} of its largest value, which is round-off.
+
+\textbf{What this means for the finder.} The finder reads only $h_i^4$, so it is an invariant network, as roles should be; in this sense it computes what a graph network on distances could compute. The equivariant part matters in the first training stage. The denoiser must output a shift that turns with the glass, and $\mathbf d_i$ does so by construction, without learning it from turned copies; the finder then starts from the denoiser's weights. During finder training the vector networks $\phi_x^\ell$ receive no gradient (66,564 parameters stay as the denoiser left them), and the gate, $\phi_h^4$ and layer normalisation of the last layer start from their random initial values, because the denoiser's output does not depend on them. The other kinds of network compare as follows. The transformer below also uses only distances and is invariant; under the same test its probabilities change by at most \pd{sym-tr} and its flag never changes. The CNN is not: it learns the turns from augmented copies and averages over them at test time, and it changes its flag after a random shift in \pd{fin-cnn-noshift}\% of test glasses.
+
+\subsection{Transformer and CNN finders}
+
+\textbf{Transformer.} Each atom starts from its species and its surroundings, $h_i^0=E_{t_i}+\mathrm{MLP}(\rho_i)$, where $\rho_i\in\mathbb R^{2\times16}$ counts the neighbours of each species within $2.5\sigma$ in 16 Gaussian distance bins. Every pair of atoms gets features $\psi_{ij}=\mathrm{MLP}(\mathrm{rbf}_{32}(r_{ij}))\in\mathbb R^{64}$ from its distance. Each of four blocks computes, for 8 heads $k$ of 16 dimensions,
+\begin{equation}
+\alpha^{k}_{ij}=\operatorname*{softmax}_j\Big(\frac{q_i^{k}\cdot\kappa_j^{k}}{\sqrt{16}}+\omega_k^{\top}\psi_{ij}+c_k\Big),\quad
+h_i\leftarrow h_i+W_o\Big[\sum_j\alpha^k_{ij}\,\nu_j^k\Big]_{k=1}^{8},\quad
+h_i\leftarrow h_i+\mathrm{FFN}(\mathrm{LN}(h_i)).
+\label{eq:attention}
+\end{equation}
+Here $q_i^k$, $\kappa_j^k$ and $\nu_j^k$ (query, key, value) are linear maps of $\mathrm{LN}(h)$; $\alpha^k_{ij}$ is how much atom $i$ attends to atom $j$ in head $k$, normalised over all atoms $j$; the term $\omega_k^{\top}\psi_{ij}+c_k$ is a learned function of the distance, so each head can learn to look near or far; $W_o$ joins the eight heads; FFN is a two-layer network with 256 hidden units. Positions enter only through distances ($\rho_i$ and $\psi_{ij}$), so by Rule~1 of Section~\ref{sec:equivariance} the transformer is invariant; it has no vector output. Memory grows with $N^2$ (Table~\ref{tab:shapes}).
+
+\textbf{CNN.} The glass is drawn as a two-channel picture, $I_s(\mathbf g)=\sum_{i:\,t_i=s}\exp\big(-\lVert\mathbf g-\mathbf x_i\rVert^2/2b^2\big)$ for species $s$, at the centres $\mathbf g$ of a $128\times128$ grid of pixels ($0.11\sigma$ wide, blur $b=0.15\sigma$, distances across the box). A U-Net~\citep{ronneberger2015unet} with five levels (16 to 96 channels; two $3\times3$ convolutions with group normalisation and SiLU per level; $2\times2$ average pooling down, upsampling and skip connections up) returns 16 features per pixel, with circular padding so the picture wraps like the box. The features at each atom are read by bilinear interpolation, joined to a species embedding and passed through a head $32\to64\to5$. Training applies one of the 8 turns and mirrors and a random shift to each glass; testing averages the outputs over all 8.
+
+\subsection{Losses and optimisation}
+\label{sec:losses}
+
+\textbf{Stage 1: denoising.} Each atom of a defect-free glass is shifted at random, $\tilde{\mathbf x}_i=\mathbf x_i+s\,\boldsymbol\xi_i$, with $\boldsymbol\xi_i$ drawn from a standard normal distribution in two dimensions and the noise level $s$ drawn uniformly from $0.001\sigma$ to $\sigma$. The network sees the shifted glass $\tilde X$ and $s$, and predicts each atom's shift:
+\begin{equation}
+\mathcal L_{\text{den}}=\mathbb E\Big[\frac{1}{2N}\sum_{i=1}^{N}\big\lVert\mathbf d_i(\tilde X,s)-s\,\boldsymbol\xi_i\big\rVert^2\Big],
+\label{eq:den}
+\end{equation}
+the squared error averaged over atoms and both coordinates; $\mathbb E$ is the average over glasses, noise levels and noise. The best possible prediction is the mean shift given $\tilde X$, which by Tweedie's formula is $\mathbf d_i^*=-s^2\nabla_{\tilde{\mathbf x}_i}\log p_s(\tilde X)$, with $p_s$ the density of shifted glasses~\citep{vincent2011,efron2011}. For atoms in thermal equilibrium, $\log p=-U/k_BT+\text{const}$, so for small $s$ the correction $-\mathbf d_i^*$ points along the force $\mathbf F_i=-\nabla_{\mathbf x_i}U$: undoing the noise moves the atoms downhill in energy. Our glasses are energy minima, not equilibrium samples, so we measured it: at $s=0.05\sigma$, $-\mathbf d_i$ and $\mathbf F_i$ point the same way with an average cosine of 0.81. This is why a denoiser trained without labels learns something about which atoms are under strain.
+
+\textbf{Stage 2: finding.} The EGNN finder starts from the denoiser's weights, the transformer and CNN from random weights; all are trained with a class-weighted cross-entropy over all atoms $i$ of the glasses in a batch $\mathcal B$:
+\begin{equation}
+\mathcal L_{\text{find}}=-\frac{\sum_{i\in\mathcal B}w_{y_i}\,\log\big[\operatorname{softmax}(z_i)\big]_{y_i}}{\sum_{i\in\mathcal B}w_{y_i}},\qquad w_c=\Big(\frac{n_0}{n_c}\Big)^{1/2}.
+\label{eq:find}
+\end{equation}
+$[\operatorname{softmax}(z_i)]_{y_i}$ is the probability the network gives to the true role $y_i$, and $n_c$ is the number of training atoms with role $c$. Over 98\% of atoms are intact, so without weights the network could score well by calling every atom intact; the weights $w=(1, 9.2, 31.7, 31.8, 22.4)$ make an error on a rare role cost more.
+
+\textbf{Calibration.} The weights also distort the probabilities: training with them makes $\operatorname{softmax}(z_i)$ estimate $w_c\,p(c\mid X)$ up to normalisation, so rare roles look $w_c$ times more likely than they are. At test time we undo this by logit adjustment~\citep{menon2021}:
+\begin{equation}
+P_i=\operatorname{softmax}\big(z_i-\log w\big),\qquad\text{that is,}\quad P_{ic}=\frac{e^{z_{ic}}/w_c}{\sum_{c'}e^{z_{ic'}}/w_{c'}}.
+\label{eq:calib}
+\end{equation}
+For the EGNN it raises the share of test defects found from \pd{exp-uncal}\% to \pd{exp-60k}\% (\pd{exp-p-cal}), and it decides how many glasses are called defective (Section~\ref{sec:errors}).
+
+\textbf{Optimisation.} Every network is trained with AdamW~\citep{loshchilov2019adamw} (moment decays 0.9 and 0.999, no weight decay) at learning rate $2\times10^{-4}$, on batches of 16 glasses. The EGNN finder from the denoiser uses $10^{-4}$ for its last 40,000 updates and the transformer a linear warm-up over the first 1,000. Before each step the gradient is scaled down whenever its norm exceeds 1~\citep{pascanu2013}. We keep a running average of the weights, $\bar\theta\leftarrow0.999\,\bar\theta+0.001\,\theta$ after each step, and evaluate only $\bar\theta$.
+
+\subsection{Training, model selection and evaluation}
+\label{sec:test}
+
+\begin{enumerate}
+\item \textbf{Batches.} Each update draws one defect type with probability $1/4$ (a batch holds one type, since atom counts differ), makes the batch defect-free (the originals, all intact) with probability 0.2, and draws 16 training glasses of that type at random.
+\item \textbf{Training.} Denoiser: 40,000 updates. Finder: 20,000 updates from the denoiser, then 40,000 at half the learning rate (0.2--0.3 s per update on one T4 GPU). The other candidates are listed in Table~\ref{tab:selection}; loss and gradient were logged at every update.
+\item \textbf{Model selection.} Every candidate labels all \pd{sel-n-val} real validation defects, calibrated. We choose the setting (a row of Table~\ref{tab:selection}) that finds the most of them, averaged over its seeds, and within it the run that finds the most. Test defects take no part in the choice. Validation also chose the rules of the classical baselines and the threshold of the glass-level decision below.
+\item \textbf{Testing.} The chosen finder flags one atom per test defect. We report found (Equation~\ref{eq:found}) per type, with 95\% intervals from 10,000 bootstrap resamples of the 100 test glasses. Methods are compared on the same defects with McNemar's exact test~\citep{mcnemar1947}, with $p$ values corrected for the twelve comparisons of a table by Holm's method~\citep{holm1979}.
+\item \textbf{False negatives and false positives}, at three levels. \emph{Defect:} a miss (false negative) is a defect not found by Equation~\ref{eq:found}; the flagged atom is then a false alarm somewhere else. We also count a defect as found within the top three when any of the three highest-ranked atoms is within $1.5\sigma$. \emph{Atom:} each atom gets the role with the highest probability, $\hat y_i=\arg\max_cP_{ic}$; an intact atom given a defect role is a false positive, a defect atom called intact a false negative; we report precision (the share of atoms given role $c$ that have it) and recall (the share of atoms with role $c$ that get it). \emph{Glass:} a glass is called defective when $S=\max_i(1-P_{i0})$, the largest probability that some atom is not intact, reaches a threshold $\tau$. A false positive is a defect-free test glass (the 100 originals) called defective, a false negative a defected glass that is not. We use $\tau=0.5$ and a threshold chosen on validation, the one that maximises the true positive rate minus the false positive rate~\citep{youden1950}.
+\end{enumerate}
+
+\section{Baselines and extensions}
+\label{sec:baselines}
+
+\textbf{Choice of baselines.} Each baseline flags one atom per defect, like the finder. \emph{Random atom} is the floor. \emph{Cell size} (Voronoi area, relative to the usual for the species) measures empty space~\citep{starr2002,laakkonen1988} without the potential. \emph{Unlike neighbours} (nearest neighbours of the other species) measures chemical order, which every defect disturbs in this mixture~\citep{kob1995}. \emph{Atom energy} (each atom's share of $U$) is the simplest measure that uses the potential, \emph{local pressure} the interstitial probe of~\citep{laakkonen1988}. For each, the rule (largest, smallest or most unusual value) was chosen on validation glasses. Deep learning baselines: the \emph{EGNN from random weights} isolates the effect of the denoising stage, and the \emph{transformer} and \emph{CNN} test whether a graph network is the right choice.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fr_fig_baselines.pdf}
+\caption{Original outputs of every method on the same test vacancy (dotted circle: where the atom was removed, not shown to the methods). Atoms are coloured by how suspicious each method finds them (rank within the glass, dark = most); the ringed atom is the one flagged. In this typical example three of the four measures also find the defect; local pressure flags an atom $7.6\sigma$ away.}
+\label{fig:baselines}
+\end{figure}
+
+\textbf{Baseline output and reproduction.} Figure~\ref{fig:baselines} shows each baseline's output. The atom energy was computed by two separate programs, which agree on every defect; the per-atom pressures sum to the pressure of the box; the finder's evaluation gives the same rates on GPU and CPU; re-running a training with the same seed reproduces the weights exactly; and the denoiser reproduces the behaviour DM2 relies on, a correction along the true force (cosine 0.81).
+
+\textbf{Extensions beyond DM2:} a role head, a weighted loss and calibration turn the denoiser into a finder; the benchmark compares classical measures and three kinds of network on exact labels; and the finder is chosen on validation among 29 trained candidates and its false negatives and false positives are measured at the level of defects, atoms and glasses.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/fr_fig_training.pdf}
+\caption{Training and validation. (a)~Denoiser: training loss (averaged over all noise levels, so it stays near the noise floor) and validation loss at three fixed noise levels. (b)~EGNN finder: class-weighted training loss, mean over 1,000 updates. (c)~EGNN finder: share of validation defects found during training (first 200 per type, uncalibrated, including the displacements that undid themselves).}
+\label{fig:training}
+\end{figure}
+
+\input{v5_table_splits}
+
+\section{Results and analysis}
+\label{sec:results}
+
+\subsection{Training and validation}
+
+The denoiser's validation loss keeps falling at small noise while its training loss is set by the noise itself (Figure~\ref{fig:training}a). The EGNN finder's training loss falls steeply over 10,000 updates; validation finding levels off after about 20,000 (Figure~\ref{fig:training}b,c). It does not overfit: it finds \pd{split-train-all}\% of training defects, \pd{split-val-all}\% of validation and \pd{split-test-all}\% of test defects, with similar losses (Table~\ref{tab:splits}).
+
+\subsection{Model selection}
+\label{sec:selection}
+
+\input{v5_table_selection}
+
+Table~\ref{tab:selection} lists all \pd{sel-n} trained finders. On the validation defects the transformer finds the most (\pd{sel-tr-val-all}\% averaged over three seeds), ahead of the CNN (\pd{sel-cnn-val-all}\%), the EGNN that starts from the denoiser and trains for 60,000 updates (\pd{sel-main-val-all}\%) and the same EGNN after 20,000 updates (\pd{sel-den20-val-all}\%). Following the rule of Section~\ref{sec:test}, we choose the transformer, and of its three runs the one that finds the most validation defects (\pd{chosen-name}, \pd{chosen-val-all}\%). The race is close: the three leading settings lie within \pd{sel-top3-gap} points on validation, about one standard error of a rate measured on \pd{sel-n-val} defects (\pd{sel-se} points), and on test the chosen finder finds \pd{chosen-found-all}\% against \pd{sel-main-test-all}\% for the EGNN (difference \pd{chosen-vs-main-all} points, \pd{chosen-vs-main-p-all}). Validation and test agree for every setting, within \pd{sel-max-gap} points, so choosing on validation picked the same leaders that test would have. The transformer is also the cheaper choice: it needs no denoising stage and a third of the updates, and, like the EGNN, its labels are exactly unchanged by every symmetry of the box (largest change \pd{sym-tr} under the test of Section~\ref{sec:equivariance}). All results below are for this finder unless stated otherwise.
+
+\subsection{Finding the test defects}
+
+\input{v5_table_found}
+
+The chosen finder finds more defects of every type than every classical measure (Table~\ref{tab:found}): \pd{chosen-lead-min}--\pd{chosen-lead-max} points more than the best measure for vacancies, interstitials and antisites (\pd{chosen-p-worst} after Holm's correction), and \pd{chosen-found-frenkel}\% against \pd{found-energy-frenkel}\% of displacements for the atom energy (\pd{chosen-p-frenkel-energy}). It does not differ from the EGNN that starts from the denoiser over all test defects (\pd{chosen-vs-main-p-all}). Local pressure finds \pd{press-min}--\pd{press-max}\%, less than the atom energy and unlike neighbours for every type. Unlike neighbours find about as many as the atom energy, because an atom's energy follows its number of unlike neighbours (correlation $-0.90$ for A atoms): for finding, the potential adds little to a count. Small missing atoms defeat the classical measures: the atom energy finds \pd{vacA-found-energy}\% of vacancies of A atoms but \pd{vacB-found-energy}\% of B atoms, while the EGNN finds both alike (\pd{vacA-found-finder}\% and \pd{vacB-found-finder}\%). On the \pd{fp-n-pair} displacements that leave a vacancy--interstitial pair, the EGNN finds \pd{fpair-found-finder}\% against \pd{fpair-found-energy}\% for the atom energy (\pd{fpair-p-found-energy}).
+
+\subsection{False negatives and false positives}
+\label{sec:errors}
+
+\input{v5_table_errors}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5_fig_errors.pdf}
+\caption{Errors of the chosen finder on the test set. (a)~Glass score $S=\max_i(1-P_{i0})$ of the 750 defected and the 100 defect-free test glasses (calibrated); a glass is called defective right of the threshold $\tau$ (dashed: 0.5; dotted: chosen on validation). Defected glasses left of $\tau$ are false negatives, defect-free glasses right of it false positives. (b)~ROC curves of the glass score for each defect type against the defect-free glasses; circles mark $\tau=0.5$, squares $\tau=\pd{glass-cal-tau}$. (c)~Every atom of the defected and defect-free test glasses, true role against the role with the highest calibrated probability (\% of each row). Column 1 holds the false negative atoms, row 1 the false positive ones.}
+\label{fig:errors}
+\end{figure}
+
+We count the errors of the chosen finder at the three levels of Section~\ref{sec:test} (Table~\ref{tab:errors}, Figure~\ref{fig:errors}). The EGNN that starts from the denoiser makes the same kinds of errors in similar numbers; its counts are given in brackets.
+
+\textbf{Locating a defect of known type.} Of the 750 test defects the finder misses \pd{err-test-all-misses} [\pd{egnn-err-test-all-misses}] (false negatives): \pd{err-test-vacancy-misses} vacancies, \pd{err-test-interstitial-misses} interstitials, \pd{err-test-antisite-misses} antisites and \pd{err-test-frenkel-misses} displacements. A miss is not a near miss. The wrong flag lies a median \pd{err-test-frenkel-missdist}$\sigma$ (displacements) to \pd{err-test-interstitial-missdist}$\sigma$ (interstitials) from the defect, several atom diameters away, on an atom labelled intact: each miss is also a false positive somewhere else in the glass. That atom is, however, unusual. Among the misses, the flagged atom has one of the 10\% highest energies of its glass in \pd{err-test-interstitial-missenergy}\% of interstitials, \pd{err-test-frenkel-missenergy}\% of displacements, \pd{err-test-antisite-missenergy}\% of antisites and \pd{err-test-vacancy-missenergy}\% of vacancies (10\% by chance), although the finder never sees an energy. Its false positives are thus the glass's own strained places, the same places that make single-atom measures weak. Many misses are second or third choices: checking the three highest-ranked atoms finds \pd{err-test-all-top3}\% [\pd{egnn-err-test-all-top3}\%] of all defects instead of \pd{chosen-found-all}\%.
+
+\textbf{Is a flag right?} The probability of the flagged atom tells. When it exceeds 0.5, the flag is right for \pd{err-test-vacancy-probhalf-found}\% of vacancies and for every interstitial and antisite; this happens for \pd{err-test-vacancy-probhalf-share}\% of vacancies, \pd{err-test-interstitial-probhalf-share}\% of interstitials and \pd{err-test-antisite-probhalf-share}\% of antisites. Over all flags, the probability separates found from missed defects with an AUC of \pd{err-test-vacancy-probauc} (vacancies), \pd{err-test-interstitial-probauc} (interstitials), \pd{err-test-antisite-probauc} (antisites) and \pd{err-test-frenkel-probauc} (displacements). For displacements almost no flag exceeds 0.5 (\pd{err-test-frenkel-probhalf-share}\%): the finder gives the role \emph{displaced atom} a low probability everywhere, as expected from training labels that often mark no real pair (Section~\ref{sec:data}).
+
+\textbf{Labelling every atom.} If each atom simply takes its most probable role, the calibrated finder is cautious (Figure~\ref{fig:errors}c). Of \pd{err-test-intact-atoms} intact test atoms it calls only \pd{err-test-fp-atoms} [\pd{egnn-err-test-fp-atoms}] defective, \pd{err-test-fpatoms-clean} per defect-free glass and \pd{err-test-fpatoms-defected} per defected one, so the precision of the defect roles is high: \pd{err-test-precision-nearvacancy}\% for atoms next to an empty site, \pd{err-test-precision-interstitial}\% for extra atoms, \pd{err-test-precision-wrongspecies}\% for wrong species. But it calls most defect atoms intact: recall is \pd{err-test-recall-nearvacancy}\% for atoms next to an empty site, \pd{err-test-recall-interstitial}\% for extra atoms and \pd{err-test-recall-wrongspecies}\% for wrong species, and almost no atom is labelled displaced (\pd{err-test-displaced-predicted} in all). The flag still works because it ranks the atoms within one glass instead of comparing each with 0.5.
+
+\textbf{Is the glass defective?} Here the type is not given, and the finder is weak. Its glass score separates defected from defect-free glasses with an AUC of \pd{glass-cal-test-all-auc} [\pd{egnn-glass-cal-test-all-auc}] (\pd{glass-cal-test-vacancy-auc} for vacancies, \pd{glass-cal-test-interstitial-auc} for interstitials, \pd{glass-cal-test-antisite-auc} for antisites, \pd{glass-cal-test-frenkel-auc} for displacements). The threshold decides which error it makes (Figure~\ref{fig:errors}a,b). At $\tau=0.5$ with calibrated probabilities it raises \pd{glass-cal-half-test-fp} [\pd{egnn-glass-cal-half-test-fp}] false alarms in 100 defect-free glasses but misses \pd{glass-cal-half-test-all-fn} [\pd{egnn-glass-cal-half-test-all-fn}] of 750 defected ones. With raw probabilities the same threshold gives the opposite: \pd{glass-raw-half-test-fp} [\pd{egnn-glass-raw-half-test-fp}] false alarms and \pd{glass-raw-half-test-all-fn} [\pd{egnn-glass-raw-half-test-all-fn}] misses. The threshold chosen on validation, $\tau=\pd{glass-cal-tau}$, balances the two: \pd{glass-cal-val-test-fp} false positives and \pd{glass-cal-val-test-all-fn} false negatives. No threshold makes both small. The finder is not counting atoms either: a vacancy removes one and an interstitial adds one, so the count alone separates those two from defect-free glasses perfectly, yet the finder does worst on interstitials.
+
+\textbf{Defects every network misses.} Depending on the seed, \pd{fin-by-none}\% of the test defects are found by none of the three kinds of network trained from random weights with that seed, and averaging all six transformer and CNN runs finds only \pd{fin-six-all}\%. Of the \pd{n-frenkel} displacements, only \pd{fp-n-pair} leave a vacancy--interstitial pair by the occupancy rule; \pd{fp-n-anti} leave an antisite-like exchange, \pd{fp-n-close} a close pair and \pd{fp-n-complex} a more complex arrangement.
+
+\subsection{Design choices and stability}
+
+\textbf{Ablations} (Table~\ref{tab:selection}, lower block; three seeds each, 2,000 updates). Starting from the denoiser more than doubles the validation defects found (\pd{sel-abl-ref-val-all}\% against \pd{sel-abl-scr-val-all}\%), and on test it is ahead in all three seeds (\pd{abl-reference-all}\% against \pd{abl-scratch-all}\%). After 20,000 updates the gap narrows to \pd{sel-den20-val-all}\% against \pd{sel-scr-val-all}\%. From random weights, fewer layers find fewer defects (\pd{sel-abl-l1-val-all}\% with one layer, \pd{sel-abl-l2-val-all}\% with two, \pd{sel-abl-scr-val-all}\% with four). Without class weights the finder finds \pd{sel-abl-nw-val-all}\%, mostly fewer antisites (\pd{sel-abl-nw-val-antisite}\% against \pd{sel-abl-ref-val-antisite}\%). Leaving the displacements that undid themselves out of training changes nothing (\pd{sel-abl-real-val-all}\%).
+
+\textbf{Kind of network} (Table~\ref{tab:selection}, upper block). Trained identically from random weights for 20,000 updates, the transformer finds \pd{sel-tr-val-all}\% and the CNN \pd{sel-cnn-val-all}\% of validation defects, the EGNN \pd{sel-scr-val-all}\%; on test each is ahead of the EGNN in every seed (\pd{fin-p-tr}), mostly in interstitials and antisites, and the transformer and CNN do not differ (\pd{fin-p-tr-cnn}). Both match the EGNN that starts from the denoiser and trains three times as long, without a denoising stage.
+
+\textbf{Stability.} The EGNN shows \pd{stab-egnn-gspikes} gradient spikes per 20,000-update run (gradient norm up to \pd{stab-egnn-largest}), the transformer and CNN none. With the gradient cut at 1 no run failed, and the spread between seeds is small: at most \pd{sel-max-sd-long} points on validation for the 20,000-update settings, and up to \pd{sel-max-sd} points for the short runs from random weights, which have not yet converged.
+
+\subsection{What the finder has learned}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/fr_fig_features.pdf}{\includegraphics[width=\linewidth]{figures/fr_fig_features.pdf}}{\fbox{figure pending}}
+\caption{(a,b)~The 128 features $h_i^4$ of \pd{feat-atoms} atoms of test glasses after the last layer (all atoms with a defect role and a sample of intact ones), embedded in two dimensions (t-SNE~\citep{maaten2008}), coloured by true role: (a)~the denoiser, before any defect labels; (b)~the finder. The two large groups are the two species. In brackets: balanced accuracy of a 5-nearest-neighbour vote on the roles in the full 128 dimensions. (c)~Test defects found when every atom is shifted at random by a Gaussian of the given standard deviation.}
+\label{fig:features}
+\end{figure}
+
+Figure~\ref{fig:features}a,b shows the learned features of the EGNN before and after training on defects. In the denoiser's map, atoms of the defect roles are scattered among intact atoms; in the finder's map, part of them form their own clusters, but many still sit among intact ones. A 5-nearest-neighbour vote on the 128 features tells the five roles apart with a balanced accuracy of \pd{knn-den}\% for the denoiser and \pd{knn-fin}\% for the finder (chance: 20\%): training on defects sharpens the features, but only partly, which matches the many atoms of defect roles that the finder calls intact (Figure~\ref{fig:errors}c).
+
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Significance.} A learned model finds relaxed point defects from the structure alone more often than the four classical measures we tested, most of all where single-atom measures fail: small missing atoms, interstitials that have made room for themselves, and faults in chemical order. The labels of the EGNN and the transformer are exactly unchanged by every symmetry of the periodic glass, by construction rather than by training. Starting from the denoiser speeds up learning, but a transformer without it does as well after 20,000 updates, and all three kinds of network miss the same third of the defects.
+
+\textbf{Reading the errors.} The finder is a locator, not a detector: told the type, it points at the defect about half the time and its next two guesses add many more; asked whether a glass holds a defect at all, it is weak, and the threshold only trades one error for the other (Table~\ref{tab:errors}). A user should therefore give it the type, check its few highest-ranked atoms rather than one, and not use its highest probability alone to decide whether a glass is defective.
+
+\textbf{Sensitivity to input changes.} The EGNN and transformer give the same flagged atom when the glass is shifted, turned or renumbered (100\% of test glasses, Section~\ref{sec:equivariance}); the CNN changes its flag after a random shift in \pd{fin-cnn-noshift}\% of glasses, because a picture has pixels. Shaking every atom at random, as thermal vibration or measurement error would, hurts every method (Figure~\ref{fig:features}c). A shift of only $0.02\sigma$ lowers the transformer from \pd{noise-tr-0}\% to \pd{noise-tr-20}\%, the EGNN from the denoiser from \pd{noise-fin-0}\% to \pd{noise-fin-20}\%, the CNN from \pd{noise-cnn-0}\% to \pd{noise-cnn-20}\% and the atom energy from \pd{noise-energy-0}\% to \pd{noise-energy-20}\%, because the energy rises steeply when two atoms come closer. The count of unlike neighbours does not change (\pd{noise-bonds-20}\%), nor much the EGNN trained from random weights (\pd{noise-scr-20}\%); at $0.1\sigma$ no method finds more than \pd{noise-max-last}\%. Trained only on perfectly relaxed glasses, the networks read fine detail of that structure; the transformer loses the most.
+
+\textbf{Risks and limitations.} (i) The defects are put in by hand; they are controlled test cases, not a picture of how faults arise in real glass, where atoms often move collectively~\citep{faupel2003}. (ii) The finder needs no potential once trained, but its training data come from one. (iii) One defect of known type per glass, in a two-dimensional model glass of 256 atoms at zero temperature; the interstitial is always a B atom. (iv) The chosen finder is one run; its intervals cover the test sample only, although the spread between seeds is small (Table~\ref{tab:selection}). The choice among the candidates uses validation alone, but the list of candidates was put together after test results of some of them had been seen. (v) The finder was trained with labels taken from the displacement rather than from site occupancy: \pd{train-frenkel-nopair}\% of its \pd{train-frenkel-n} training displacements contain no vacancy--interstitial pair and \pd{train-frenkel-undone}\% no defect at all. (vi) Slightly shaken atoms remove most of the networks' lead. Applied to real, noisy data, a finder could report confident but wrong defects.
+
+\section{Future directions}
+
+(1) Train on shaken inputs, so the finder stays robust when atoms vibrate. (2) Pre-train the transformer by noise removal, which helped the EGNN most early in training. (3) Retrain the finder with displacement labels from site occupancy, and train it to decide whether a glass has a defect and of which type, which the present role head does poorly. (4) Move to three-dimensional silica, where coordination analysis finds only 11--29\% of the defects in our first tests.
+
+\section{Conclusions}
+
+With exact labels for four point defects in a model glass, learned finders locate them from positions and species alone, \pd{chosen-lead-min}--\pd{chosen-lead-max} points better than the best classical measure (O1). Their errors have a clear shape (O2): a missed defect is a low-probability flag on a strained atom elsewhere in the glass, a flag above probability one half is nearly always right, false positive atoms are rare, but deciding whether a glass is defective at all is unreliable at any threshold. Chosen on validation among \pd{sel-n} finders, a transformer leads by a margin within the noise; validation and test agree for every setting, and training is stable with the gradient cut (O3). The EGNN is equivariant by construction, because positions enter it only as distances and as relative vectors scaled by learned numbers; its finder uses the invariant part, and its denoising stage helps most early in training. A random shift of $0.02\sigma$ already costs every network most of its lead, which is the next problem to solve.
+
+% Left out when built with \def\nocredits{} (the no-credits PDF), the contributions table:
+\ifdefined\nocredits\else
+\section*{Contributions}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Workstream & What it covers & Member \\
+\midrule
+Data and physics & glass generation, potential, relaxation, physical checks of the defects & Nicholaus Ladislaus \\
+Defects and evaluation & defect operations, success tests, baselines, statistics & Stacy Cheruto \\
+Models and training & denoiser, finder, repair network, transformer and CNN; training runs & Abubakar Chilala \\
+Repair procedure & correction steps, choice of gap and pair, repair without a potential & Gentille Uwera \\
+Baselines and writing & figures, reports & Michel Sangwa \\
+Supervision & course teaching assistant; supervised the project & Boniface Godwin \\
+\bottomrule
+\end{tabularx}}
+
+\fi
+
+\paragraph{Code and data.} {\raggedright Code, dataset, trained models and every number in this report: \repo{} (tag \path{final-report-v5}). Model selection: \path{scripts/pilots/finder_selection.py} and \path{results/finder_selection_20261203/}; false negatives and false positives: \path{scripts/pilots/finder_errors.py}; symmetry check: \path{scripts/pilots/equivariance_check.py}, both in \path{results/finder_errors_20261203/}; the other analyses of this report: \path{scripts/pilots/final_report_analysis.py} and \path{results/final_report_20261117/}.\par}
+
+\bibliographystyle{abbrvnat}
+{\small\bibliography{refs}}
+
+\appendix
+\section{Response to the midterm review}
+\label{app:midterm}
+
+Table~\ref{tab:midterm} answers each point of the reviews of our midterm report. The numbers in rows 2--4 are from the midterm study (placing self-defined defects D1$-$, D1+ and D2 with a guided diffusion model), whose code and results are on the branch \path{main} of the repository; D2 is a small B atom with at least two B neighbours within $1.2\sigma$, D1+ an A atom with at least 8 neighbours.
+
+\begin{table}[h]
+\centering
+\caption{The reviewers' points and how this report answers them. W$_1$: distance between the distribution of atom energies around the placed defects and around natural ones (natural floor 0.013).}
+\label{tab:midterm}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point raised & What we did or found \\
+\midrule
+Writing too terse; more detail on the architecture & Every network is described layer by layer with its equations, each term explained (Section~\ref{sec:method}, Equations~\ref{eq:layer}--\ref{eq:attention}); Section~\ref{sec:equivariance} shows why the EGNN layer is equivariant; Table~\ref{tab:models} lists the layers and the hyper-parameters tried, Table~\ref{tab:shapes} the output shape and parameters of every block, Figure~\ref{fig:network} the structure. \\
+\addlinespace
+Trade-off between placement success and realism under stronger guidance & Measured: for D2, raising the guidance weight from 2 to 6 raised success after relaxation from 0.56 to 0.79, but W$_1$ grew from 0.056 to 0.089, as far from natural as hand insertion (0.087). Stronger guidance buys success with realism. \\
+\addlinespace
+Why D1+ defects remain difficult & Natural D1+ sites survive noise and relaxation in their own glass (99--100\%), but transplanted into another glass with their 47 nearest atoms they relax away in 97\% of cases. An over-coordinated atom is held in place by its host beyond $3.5\sigma$, so no method that edits a small region can place it. \\
+\addlinespace
+Strengthen physical validation before 3D silica & Midterm study: in 50-time-unit simulations at temperature 0.01, generated D2 defects kept their identity in 83\% of runs, hand-inserted ones in 94\% and natural ones in 100\% (at temperature 0.1: 73\%, 80\%, 88\%). This study: every structure is an energy minimum, each defect type is checked physically (Section~\ref{sec:data}), and the silica stage so far uses no learned model. \\
+\addlinespace
+Can the model reliably make a requested defect while keeping the material realistic and stable? & Not reliably (rows above). Since standard defects can be made without learning, we now make defects with physics and use learning only to find them. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

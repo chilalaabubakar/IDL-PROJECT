@@ -1,0 +1,413 @@
+val done
+test done
+{
+ "val": {
+  "vacancy": {
+   "defects": 200,
+   "found_top1": 0.565,
+   "found_top3": 0.65,
+   "found_top5": 0.68,
+   "misses": 87,
+   "miss_flag_distance_median": 5.4,
+   "miss_flag_distance_q25_q75": [
+    2.77,
+    6.69
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.854,
+   "miss_flag_in_top10pct_energy": 0.3678,
+   "true_defect_atom_energy_rank_median": 0.982,
+   "flag_prob_median_found": 0.81,
+   "flag_prob_median_missed": 0.058,
+   "flag_prob_auc_found_vs_missed": 0.884,
+   "found_when_flag_prob_above_half": 0.9294,
+   "share_with_flag_prob_above_half": 0.425
+  },
+  "interstitial": {
+   "defects": 200,
+   "found_top1": 0.485,
+   "found_top3": 0.675,
+   "found_top5": 0.75,
+   "misses": 103,
+   "miss_flag_distance_median": 5.41,
+   "miss_flag_distance_q25_q75": [
+    3.6,
+    6.76
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.977,
+   "miss_flag_in_top10pct_energy": 0.8447,
+   "true_defect_atom_energy_rank_median": 0.961,
+   "flag_prob_median_found": 0.215,
+   "flag_prob_median_missed": 0.022,
+   "flag_prob_auc_found_vs_missed": 0.86,
+   "found_when_flag_prob_above_half": 0.9615,
+   "share_with_flag_prob_above_half": 0.13
+  },
+  "frenkel": {
+   "defects": 134,
+   "found_top1": 0.4776,
+   "found_top3": 0.6791,
+   "found_top5": 0.7537,
+   "misses": 70,
+   "miss_flag_distance_median": 3.92,
+   "miss_flag_distance_q25_q75": [
+    2.62,
+    6.0
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.953,
+   "miss_flag_in_top10pct_energy": 0.7286,
+   "true_defect_atom_energy_rank_median": 0.914,
+   "flag_prob_median_found": 0.027,
+   "flag_prob_median_missed": 0.005,
+   "flag_prob_auc_found_vs_missed": 0.754,
+   "found_when_flag_prob_above_half": 1.0,
+   "share_with_flag_prob_above_half": 0.0149
+  },
+  "antisite": {
+   "defects": 200,
+   "found_top1": 0.545,
+   "found_top3": 0.665,
+   "found_top5": 0.72,
+   "misses": 91,
+   "miss_flag_distance_median": 4.99,
+   "miss_flag_distance_q25_q75": [
+    3.21,
+    6.88
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.894,
+   "miss_flag_in_top10pct_energy": 0.4835,
+   "true_defect_atom_energy_rank_median": 0.965,
+   "flag_prob_median_found": 0.209,
+   "flag_prob_median_missed": 0.038,
+   "flag_prob_auc_found_vs_missed": 0.788,
+   "found_when_flag_prob_above_half": 0.9706,
+   "share_with_flag_prob_above_half": 0.17
+  }
+ },
+ "test": {
+  "vacancy": {
+   "defects": 200,
+   "found_top1": 0.695,
+   "found_top3": 0.77,
+   "found_top5": 0.79,
+   "misses": 61,
+   "miss_flag_distance_median": 5.01,
+   "miss_flag_distance_q25_q75": [
+    2.92,
+    6.62
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.846,
+   "miss_flag_in_top10pct_energy": 0.3443,
+   "true_defect_atom_energy_rank_median": 0.988,
+   "flag_prob_median_found": 0.864,
+   "flag_prob_median_missed": 0.085,
+   "flag_prob_auc_found_vs_missed": 0.864,
+   "found_when_flag_prob_above_half": 0.9691,
+   "share_with_flag_prob_above_half": 0.485
+  },
+  "interstitial": {
+   "defects": 200,
+   "found_top1": 0.5,
+   "found_top3": 0.63,
+   "found_top5": 0.715,
+   "misses": 100,
+   "miss_flag_distance_median": 5.69,
+   "miss_flag_distance_q25_q75": [
+    4.24,
+    6.68
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.977,
+   "miss_flag_in_top10pct_energy": 0.81,
+   "true_defect_atom_energy_rank_median": 0.961,
+   "flag_prob_median_found": 0.145,
+   "flag_prob_median_missed": 0.026,
+   "flag_prob_auc_found_vs_missed": 0.819,
+   "found_when_flag_prob_above_half": 1.0,
+   "share_with_flag_prob_above_half": 0.115
+  },
+  "frenkel": {
+   "defects": 150,
+   "found_top1": 0.4533,
+   "found_top3": 0.6467,
+   "found_top5": 0.7467,
+   "misses": 82,
+   "miss_flag_distance_median": 3.8,
+   "miss_flag_distance_q25_q75": [
+    2.01,
+    5.81
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.975,
+   "miss_flag_in_top10pct_energy": 0.7683,
+   "true_defect_atom_energy_rank_median": 0.902,
+   "flag_prob_median_found": 0.021,
+   "flag_prob_median_missed": 0.01,
+   "flag_prob_auc_found_vs_missed": 0.673,
+   "found_when_flag_prob_above_half": null,
+   "share_with_flag_prob_above_half": 0.0
+  },
+  "antisite": {
+   "defects": 200,
+   "found_top1": 0.49,
+   "found_top3": 0.685,
+   "found_top5": 0.755,
+   "misses": 102,
+   "miss_flag_distance_median": 5.71,
+   "miss_flag_distance_q25_q75": [
+    3.5,
+    6.7
+   ],
+   "miss_flag_on_labelled_defect_atom": 0.0,
+   "miss_flag_energy_rank_median": 0.902,
+   "miss_flag_in_top10pct_energy": 0.5196,
+   "true_defect_atom_energy_rank_median": 0.973,
+   "flag_prob_median_found": 0.25,
+   "flag_prob_median_missed": 0.044,
+   "flag_prob_auc_found_vs_missed": 0.801,
+   "found_when_flag_prob_above_half": 1.0,
+   "share_with_flag_prob_above_half": 0.115
+  }
+ }
+}
+{
+ "roles": [
+  "intact",
+  "near_vacancy",
+  "interstitial",
+  "displaced",
+  "wrong_species"
+ ],
+ "confusion_true_rows_predicted_columns": [
+  [
+   214673,
+   79,
+   4,
+   0,
+   16
+  ],
+  [
+   1435,
+   634,
+   0,
+   0,
+   9
+  ],
+  [
+   174,
+   1,
+   23,
+   0,
+   2
+  ],
+  [
+   147,
+   0,
+   0,
+   0,
+   3
+  ],
+  [
+   346,
+   9,
+   1,
+   0,
+   44
+  ]
+ ],
+ "recall": {
+  "intact": 0.9995,
+  "near_vacancy": 0.3051,
+  "interstitial": 0.115,
+  "displaced": 0.0,
+  "wrong_species": 0.11
+ },
+ "precision": {
+  "intact": 0.9903,
+  "near_vacancy": 0.8769,
+  "interstitial": 0.8214,
+  "displaced": 0.0,
+  "wrong_species": 0.5946
+ },
+ "intact_called_defective_per_defect_free_glass": 0.02,
+ "intact_called_defective_per_defected_glass": 0.129,
+ "defect_free_glasses_with_any_atom_called_defective": 0.02
+}
+calibrated threshold from val 0.1119
+{
+ "defect-free": {
+  "glasses": 100,
+  "false_positives": 2,
+  "true_negatives": 98,
+  "false_positive_rate": 0.02
+ },
+ "vacancy": {
+  "glasses": 200,
+  "true_positives": 100,
+  "false_negatives": 100,
+  "true_positive_rate": 0.5,
+  "auc": 0.855
+ },
+ "interstitial": {
+  "glasses": 200,
+  "true_positives": 38,
+  "false_negatives": 162,
+  "true_positive_rate": 0.19,
+  "auc": 0.661
+ },
+ "frenkel": {
+  "glasses": 150,
+  "true_positives": 38,
+  "false_negatives": 112,
+  "true_positive_rate": 0.2533,
+  "auc": 0.769
+ },
+ "antisite": {
+  "glasses": 200,
+  "true_positives": 39,
+  "false_negatives": 161,
+  "true_positive_rate": 0.195,
+  "auc": 0.725
+ },
+ "all defected": {
+  "glasses": 750,
+  "true_positives": 215,
+  "false_negatives": 535,
+  "true_positive_rate": 0.2867,
+  "auc": 0.752
+ }
+}
+{
+ "defect-free": {
+  "glasses": 100,
+  "false_positives": 39,
+  "true_negatives": 61,
+  "false_positive_rate": 0.39
+ },
+ "vacancy": {
+  "glasses": 200,
+  "true_positives": 167,
+  "false_negatives": 33,
+  "true_positive_rate": 0.835,
+  "auc": 0.855
+ },
+ "interstitial": {
+  "glasses": 200,
+  "true_positives": 116,
+  "false_negatives": 84,
+  "true_positive_rate": 0.58,
+  "auc": 0.661
+ },
+ "frenkel": {
+  "glasses": 150,
+  "true_positives": 110,
+  "false_negatives": 40,
+  "true_positive_rate": 0.7333,
+  "auc": 0.769
+ },
+ "antisite": {
+  "glasses": 200,
+  "true_positives": 138,
+  "false_negatives": 62,
+  "true_positive_rate": 0.69,
+  "auc": 0.725
+ },
+ "all defected": {
+  "glasses": 750,
+  "true_positives": 531,
+  "false_negatives": 219,
+  "true_positive_rate": 0.708,
+  "auc": 0.752
+ }
+}
+raw threshold from val 0.7529
+{
+ "defect-free": {
+  "glasses": 100,
+  "false_positives": 68,
+  "true_negatives": 32,
+  "false_positive_rate": 0.68
+ },
+ "vacancy": {
+  "glasses": 200,
+  "true_positives": 187,
+  "false_negatives": 13,
+  "true_positive_rate": 0.935,
+  "auc": 0.825
+ },
+ "interstitial": {
+  "glasses": 200,
+  "true_positives": 174,
+  "false_negatives": 26,
+  "true_positive_rate": 0.87,
+  "auc": 0.695
+ },
+ "frenkel": {
+  "glasses": 150,
+  "true_positives": 138,
+  "false_negatives": 12,
+  "true_positive_rate": 0.92,
+  "auc": 0.766
+ },
+ "antisite": {
+  "glasses": 200,
+  "true_positives": 172,
+  "false_negatives": 28,
+  "true_positive_rate": 0.86,
+  "auc": 0.728
+ },
+ "all defected": {
+  "glasses": 750,
+  "true_positives": 671,
+  "false_negatives": 79,
+  "true_positive_rate": 0.8947,
+  "auc": 0.753
+ }
+}
+{
+ "defect-free": {
+  "glasses": 100,
+  "false_positives": 29,
+  "true_negatives": 71,
+  "false_positive_rate": 0.29
+ },
+ "vacancy": {
+  "glasses": 200,
+  "true_positives": 153,
+  "false_negatives": 47,
+  "true_positive_rate": 0.765,
+  "auc": 0.825
+ },
+ "interstitial": {
+  "glasses": 200,
+  "true_positives": 115,
+  "false_negatives": 85,
+  "true_positive_rate": 0.575,
+  "auc": 0.695
+ },
+ "frenkel": {
+  "glasses": 150,
+  "true_positives": 102,
+  "false_negatives": 48,
+  "true_positive_rate": 0.68,
+  "auc": 0.766
+ },
+ "antisite": {
+  "glasses": 200,
+  "true_positives": 124,
+  "false_negatives": 76,
+  "true_positive_rate": 0.62,
+  "auc": 0.728
+ },
+ "all defected": {
+  "glasses": 750,
+  "true_positives": 494,
+  "false_negatives": 256,
+  "true_positive_rate": 0.6587,
+  "auc": 0.753
+ }
+}

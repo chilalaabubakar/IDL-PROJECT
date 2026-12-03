@@ -1,0 +1,49 @@
+{
+ "glasses": 20,
+ "symmetries": {
+  "turn 0": {
+   "finder_max_abs_change": 2.731148640577885e-14,
+   "denoiser_max_rel_error": 5.898100083321276e-14
+  },
+  "mirror after turn 0": {
+   "finder_max_abs_change": 3.352873534367973e-14,
+   "denoiser_max_rel_error": 5.847593041694357e-14
+  },
+  "turn 90": {
+   "finder_max_abs_change": 3.8746783559417963e-14,
+   "denoiser_max_rel_error": 4.9028155756555724e-14
+  },
+  "mirror after turn 90": {
+   "finder_max_abs_change": 3.1585845050585704e-14,
+   "denoiser_max_rel_error": 5.350940465696324e-14
+  },
+  "turn 180": {
+   "finder_max_abs_change": 2.120525977034049e-14,
+   "denoiser_max_rel_error": 3.810475696075306e-14
+  },
+  "mirror after turn 180": {
+   "finder_max_abs_change": 1.6764367671839864e-14,
+   "denoiser_max_rel_error": 4.64756482116076e-14
+  },
+  "turn 270": {
+   "finder_max_abs_change": 1.3988810110276972e-14,
+   "denoiser_max_rel_error": 4.43781988973286e-14
+  },
+  "mirror after turn 270": {
+   "finder_max_abs_change": 1.4765966227514582e-14,
+   "denoiser_max_rel_error": 3.7092236232491645e-14
+  }
+ },
+ "worst": {
+  "finder": 3.8746783559417963e-14,
+  "denoiser": 5.898100083321276e-14
+ },
+ "same_flagged_atom": 1.0,
+ "other_finders": {
+  "transformer_s1": {
+   "path": "results/kaggle_arch_20261115-0225Z/training/attention_s1/ema.pt",
+   "max_abs_change": 3.430589146091734e-14,
+   "same_flagged_atom": 1.0
+  }
+ }
+}

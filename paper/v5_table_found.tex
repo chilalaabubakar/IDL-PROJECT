@@ -1,0 +1,17 @@
+% written by make_v5_numbers.py
+\begin{table}[t]
+\centering
+\caption{Test defects found (\%): the flagged atom lies within $1.5\sigma$ of the defect (for a displacement, of either end). First column: the finder chosen on validation (Table~\ref{tab:selection}); second: the EGNN that starts from the denoiser, for comparison. Brackets: 95\% intervals over test glasses. Bold: the best method. Only the atom energy uses the potential. Displacements: the \pd{n-frenkel} that left a defect; \pd{fp-n-pair} of them leave a vacancy--interstitial pair by the occupancy rule. A random atom is this close in \pd{chance-min}--\pd{chance-max}\% of cases.}
+\label{tab:found}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Defect & $n$ & Transformer, seed 1 & EGNN (from denoiser) & Cell size & Unlike neighb. & Atom energy \\
+\midrule
+Vacancy & 200 & 66.5 {\scriptsize[60, 74]} & \textbf{69.5} {\scriptsize[62, 76]} & 47.5 {\scriptsize[40, 55]} & 29 {\scriptsize[22, 36]} & 29.5 {\scriptsize[23, 36]} \\
+Interstitial & 200 & 49.5 {\scriptsize[42, 57]} & \textbf{50} {\scriptsize[42, 57]} & 15 {\scriptsize[10, 20]} & 28 {\scriptsize[22, 34]} & 28 {\scriptsize[22, 34]} \\
+Antisite & 200 & \textbf{55} {\scriptsize[48, 62]} & 49 {\scriptsize[42, 56]} & 16.5 {\scriptsize[12, 22]} & 31.5 {\scriptsize[25, 38]} & 29 {\scriptsize[23, 35]} \\
+Displacement & 150 & 41.3 {\scriptsize[34, 49]} & \textbf{45.3} {\scriptsize[38, 53]} & 26.7 {\scriptsize[20, 33]} & 27.3 {\scriptsize[21, 34]} & 32.7 {\scriptsize[25, 40]} \\
+\bottomrule
+\end{tabular}
+\end{table}

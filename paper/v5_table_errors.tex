@@ -1,0 +1,24 @@
+% written by make_v5_numbers.py
+\begin{table}[t]
+\centering
+\caption{False negatives and false positives of the chosen finder on the test set. \emph{Locating} (type given): misses are defects not found (false negatives); top 3: found when the three highest-ranked atoms may be checked; distance: median distance of a wrong flag from the defect, in $\sigma$. \emph{Glass} (type not given): a glass is called defective when $S=\max_i(1-P_{i0})\ge\tau$. For defected glasses the columns count false negatives (glasses not called defective), for defect-free glasses false positives (glasses called defective). $\tau=0.5$ with calibrated and raw probabilities, and $\tau=\pd{glass-cal-tau}$ chosen on validation (calibrated). AUC: area under the ROC curve against the defect-free glasses (threshold-free).}
+\label{tab:errors}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Locating one defect} & \multicolumn{4}{c}{Is the glass defective?} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+ & & & Found & Top 3 & Dist. & \multicolumn{3}{c}{Errors at $\tau$} & \\
+\cmidrule(lr){7-9}
+Glasses & $n$ & Misses & (\%) & (\%) & ($\sigma$) & 0.5 & \pd{glass-cal-tau} & 0.5 raw & AUC \\
+\midrule
+Vacancy & 200 & 67 & 66.5 & 75.0 & 4.6 & 86 & 51 & 4 & 0.83 \\
+Interstitial & 200 & 101 & 49.5 & 66.5 & 5.9 & 161 & 96 & 5 & 0.66 \\
+Antisite & 200 & 90 & 55.0 & 69.0 & 4.7 & 153 & 77 & 4 & 0.73 \\
+Displacement & 150 & 88 & 41.3 & 67.3 & 3.3 & 105 & 50 & 3 & 0.77 \\
+All defected & 750 & 346 & 53.9 & 69.6 & & 505 & 274 & 16 & 0.75 \\
+\addlinespace
+Defect-free & 100 & & & & & 2 & 30 & 94 & \\
+\bottomrule
+\end{tabular}
+\end{table}

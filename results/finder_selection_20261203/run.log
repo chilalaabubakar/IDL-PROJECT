@@ -1,0 +1,48 @@
+EGNN, from denoiser, 60k         val 0.522  test 0.540  (119s)
+EGNN, from denoiser, 20k         val 0.508  test 0.503  (275s)
+egnn_scratch s0                  val 0.428  test 0.439  (530s)
+egnn_scratch s1                  val 0.436  test 0.429  (772s)
+egnn_scratch s2                  val 0.446  test 0.437  (987s)
+attention s0                     val 0.539  test 0.537  (1105s)
+attention s1                     val 0.545  test 0.539  (1176s)
+attention s2                     val 0.526  test 0.533  (1319s)
+cnn s0                           val 0.531  test 0.535  (2583s)
+cnn s1                           val 0.523  test 0.541  (2810s)
+cnn s2                           val 0.518  test 0.544  (2895s)
+ablation reference s0            val 0.447  test 0.447  (3100s)
+ablation reference s1            val 0.436  test 0.432  (3166s)
+ablation reference s2            val 0.451  test 0.436  (3234s)
+ablation scratch s0              val 0.237  test 0.237  (3297s)
+ablation scratch s1              val 0.242  test 0.232  (3361s)
+ablation scratch s2              val 0.185  test 0.187  (3424s)
+ablation layers2 s0              val 0.244  test 0.231  (3455s)
+ablation layers2 s1              val 0.199  test 0.204  (3486s)
+ablation layers2 s2              val 0.180  test 0.183  (3517s)
+ablation layers1 s0              val 0.176  test 0.173  (3533s)
+ablation layers1 s1              val 0.143  test 0.148  (3550s)
+ablation layers1 s2              val 0.140  test 0.148  (3567s)
+ablation no_weights s0           val 0.428  test 0.429  (3628s)
+ablation no_weights s1           val 0.406  test 0.416  (3693s)
+ablation no_weights s2           val 0.422  test 0.435  (3756s)
+ablation real_only s0            val 0.450  test 0.421  (3817s)
+ablation real_only s1            val 0.439  test 0.431  (3877s)
+ablation real_only s2            val 0.456  test 0.461  (3940s)
+# Finder selection on the validation defects
+
+Found (%) on real defects, calibrated; mean over runs (seeds). Chosen on validation only.
+
+| Candidate | Runs | Val vac | Val int | Val displ | Val anti | **Val all** | Test all |
+|---|---|---|---|---|---|---|---|
+| Transformer, 20,000 updates | 3 | 58.0 | 48.5 | 50.0 | 57.0 | 53.7 ± 1.0 | 53.6 |
+| CNN, 20,000 updates | 3 | 56.5 | 49.5 | 45.3 | 56.0 | 52.4 ± 0.7 | 54.0 |
+| EGNN from denoiser, 60,000 updates | 1 | 56.5 | 48.5 | 47.8 | 54.5 | 52.2 | 54.0 |
+| EGNN from denoiser, 20,000 updates | 1 | 58.0 | 47.0 | 46.3 | 50.5 | 50.8 | 50.3 |
+| Ablation: real_only, 2,000 updates | 3 | 55.5 | 34.7 | 47.5 | 42.5 | 44.8 ± 0.9 | 43.8 |
+| Ablation: reference, 2,000 updates | 3 | 56.2 | 34.3 | 44.3 | 43.0 | 44.5 ± 0.8 | 43.8 |
+| EGNN from random weights, 20,000 updates | 3 | 54.3 | 32.2 | 46.3 | 42.7 | 43.6 ± 0.9 | 43.5 |
+| Ablation: no_weights, 2,000 updates | 3 | 55.2 | 35.3 | 41.0 | 35.7 | 41.9 ± 1.1 | 42.7 |
+| Ablation: scratch, 2,000 updates | 3 | 12.2 | 26.8 | 22.6 | 27.2 | 22.2 ± 3.2 | 21.9 |
+| Ablation: layers2, 2,000 updates | 3 | 11.3 | 27.0 | 21.9 | 23.2 | 20.8 ± 3.3 | 20.6 |
+| Ablation: layers1, 2,000 updates | 3 | 8.3 | 21.8 | 16.7 | 14.8 | 15.3 ± 2.0 | 15.6 |
+
+Best single model on validation: attention s1; best family: Transformer, 20,000 updates.
