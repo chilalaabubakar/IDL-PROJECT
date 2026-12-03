@@ -34,3 +34,12 @@ log.lammps
 
 # LaTeX build output (paper/point_defects_report.pdf is committed)
 paper/build/
+
+# LaTeX build artefacts (the .tex and .pdf are committed)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
