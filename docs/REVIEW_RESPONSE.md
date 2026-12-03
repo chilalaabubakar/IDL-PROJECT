@@ -59,9 +59,12 @@ The review asks for these first.
 5. **Per-glass scores were not saved (Q10; A5).** Only the pooled area under the ROC curve was
    kept. Now fixed; see A5.
 
-**Numbers our recomputation contradicted.** One: the review says four layers of 2.5σ reach
-about 95% of the box. Computed: 10σ covers **99.8% of the box by area**, and 10σ is 97% of the
-largest distance in the box (10.33σ). Box side 14.606σ.
+**Numbers our recomputation contradicted.** None. The review says four layers of 2.5σ reach
+about 95% of the box. Counting, on 200 glasses, the atoms whose messages can reach a given atom
+through the neighbour graph gives 8.8%, 29.8%, 64.2% and 94.8% after one to four layers
+(`results/review_checks_20261201/receptive_field.json`), which confirms it. An earlier version
+of this response gave 99.8% from the area of a 10σ disc; that is only an upper bound, because
+messages travel along the edges of the graph, not in straight lines.
 
 ## 2. Answers to the review's questions
 
@@ -148,7 +151,7 @@ agree.
 |---|---|
 | C1 layer index on m, h and the functions in Eq. 3 | **Done** in the final report (commit 048a5d7); long report planned |
 | C2 symmetry wording: the network is invariant to shifts and local rotations; the square box keeps eight symmetries (quarter turns and mirrors) | Planned |
-| C3 receptive field: four layers reach 10σ, 99.8% of the box by area | Planned (number recomputed, see section 1) |
+| C3 receptive field: the share of the glass an atom's label can depend on is 9%, 30%, 64% and 95% after one to four layers | **Done** in the draft (`paper/idl_project_v3.tex`) |
 | C4 wider Frenkel caveat: mislabelled atoms belong to the shared intact class | Planned, with the 27.2% count |
 | C5 single-run statement for the main finder; ±7-point intervals are test-sample noise only; 20,000 → 60,000 is one trajectory | Planned |
 | C6 repair v1 → v2 changed the weighting and the noise schedule together | Planned |
