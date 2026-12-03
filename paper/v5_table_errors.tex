@@ -1,7 +1,7 @@
 % written by make_v5_numbers.py
 \begin{table}[t]
 \centering
-\caption{False negatives and false positives of the chosen finder on the test set. \emph{Locating} (type given): misses are defects not found (false negatives); top 3: found when the three highest-ranked atoms may be checked; distance: median distance of a wrong flag from the defect, in $\sigma$. \emph{Glass} (type not given): a glass is called defective when $S=\max_i(1-P_{i0})\ge\tau$. For defected glasses the columns count false negatives (glasses not called defective), for defect-free glasses false positives (glasses called defective). $\tau=0.5$ with calibrated and raw probabilities, and $\tau=\pd{glass-cal-tau}$ chosen on validation (calibrated). AUC: area under the ROC curve against the defect-free glasses (threshold-free).}
+\caption{False negatives and false positives of the chosen finder on the test set. \emph{Locating} (type given): misses are false negatives; top 3: found when the three highest-ranked atoms may be checked; distance: median distance of a wrong flag from the defect ($\sigma$). \emph{Glass} (type not given): called defective when $S\ge\tau$; the columns count false negatives for defected glasses and false positives for defect-free ones, at $\tau=0.5$ (calibrated and raw) and $\tau=\pd{glass-cal-tau}$ (chosen on validation). AUC: area under the ROC curve.}
 \label{tab:errors}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}

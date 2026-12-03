@@ -47,6 +47,12 @@ cd paper && latexmk -pdf -outdir=build idl_project_v5.tex && cp build/idl_projec
 variant is built as for the final report, with `-jobname=idl_project_v5_no_credits`. The report
 points readers to the tag `final-report-v5`, to be set on the commit that holds this version.
 
+The main text (title to Conclusions) fits in 10 pages, as the course rubric asks; Contributions,
+Code and data and References follow on pages 11 to 13. To fit, it leaves out the answer to the
+midterm reviews (Appendix A of `final_report.tex`), the shapes and splits tables (the split
+results are given in the text) and the figures of the defects, the baselines and the learned
+features. Those remain in `final_report.tex`.
+
 `npj_manuscript.tex` / `npj_manuscript.pdf` and `npj_supplementary.tex` /
 `npj_supplementary.pdf`: **the journal manuscript** for npj Computational Materials (Article:
 abstract, introduction, results, discussion, methods; four figures and two tables in the main

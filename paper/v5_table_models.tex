@@ -1,15 +1,15 @@
 % Model description table of idl_project_v5.tex (fr_table_models.tex without the repair network), laid out as Table 1 of Henderson et al.,
 % Nucleic Acids Research 2019: model, hidden layers, parameters and hyper-parameters tried.
-\begin{table}[t]
+\begin{table}[tb]
 \centering
-\caption{Deep learning models explored in this study: model name, hidden layers and, in column 3, the parameters and hyper-parameters varied within each group, with the values tried in brackets; in bold, the values of the EGNN finder from the denoiser and the seed of the transformer chosen on validation (Table~\ref{tab:selection}). $N\times\{\text{layer}\}$ is a layer repeated $N$ times. Fixed for all: 128 features, batches of 16 glasses, AdamW with learning rate $2\times10^{-4}$, gradient norm cut at 1, moving average of the weights 0.999. Output shapes and parameter counts are in Table~\ref{tab:shapes}.}
+\caption{Deep learning models explored in this study: model name, hidden layers and, in column 3, the parameters and hyper-parameters varied within each group, with the values tried in brackets; in bold, the values of the EGNN finder from the denoiser and the seed of the transformer chosen on validation (Table~\ref{tab:selection}). $N\times\{\text{layer}\}$ is a layer repeated $N$ times. Fixed for all: 128 features, batches of 16 glasses, AdamW with learning rate $2\times10^{-4}$, gradient norm cut at 1, moving average of the weights 0.999. Parameters: EGNN finder 523,021 (denoiser 530,696), transformer 576,677, CNN 498,309.}
 \label{tab:models}
-\footnotesize\setlength{\tabcolsep}{4pt}
+\scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.05in}@{}}
 \toprule
 Model & Hidden layers & Parameters/hyper-parameters \\
 \midrule
-4layerEGNN\_Denoiser & $1\times\{$embedding$\}$, $4\times\{$EGNN layer$\}$, vector head & Noise level $\sigma_n\sim\mathcal U(0.001,1)$; updates (40,000) \\
+4layerEGNN\_Denoiser & $1\times\{$embedding$\}$, $4\times\{$EGNN layer$\}$, vector head & Noise level $s\sim\mathcal U(0.001\sigma,\sigma)$; updates (40,000) \\
 \addlinespace
 4layerEGNN\_Finder & $1\times\{$embedding$\}$, $\mathbf{4}\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Starting weights (\textbf{denoiser}, random) \\
 2layerEGNN\_Finder & $1\times\{$embedding$\}$, $2\times\{$EGNN layer$\}$, $1\times\{$Dense 128, Dense 5$\}$ & Class weights $w_c$ (\textbf{frequency}$^{\mathbf{-1/2}}$, none) \\
