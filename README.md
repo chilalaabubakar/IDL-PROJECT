@@ -12,8 +12,8 @@ supervised by teaching assistant Boniface Godwin.
 | [`midterm-exploration`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/midterm-exploration) | The midterm study, in which a diffusion model placed self-defined defects |
 | [`npj-extensions`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/npj-extensions) | Extensions of the final study for a journal manuscript |
 
-The final study was developed on the branch `dabo-point-defects`, which is kept so that links
-in the older reports still work.
+The final study was developed on the branch `dabo-point-defects`, now merged into `main`.
+Older reports and notebooks that name that branch refer to `main`.
 
 ## The question
 
