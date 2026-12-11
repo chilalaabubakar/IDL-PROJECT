@@ -1,13 +1,19 @@
 # Finding Point Defects in a Model Glass with Deep Learning
 
 Course project for 11-785 Introduction to Deep Learning, College of Engineering, Carnegie
-Mellon University Africa. Stacy Cheruto, Nicholaus Ladislaus, Abubakar Chilala, Gentille
-Uwera and Michel Sangwa; supervised by teaching assistant Boniface Godwin.
+Mellon University Africa. Stacy Cheruto, Nicholaus Ladislaus and Abubakar Chilala;
+supervised by teaching assistant Boniface Godwin.
 
-This branch (`dabo-point-defects`) holds the final study. The earlier study, in which a
-diffusion model placed self-defined defects (midterm report), is on the branch
-[`main`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/main). The two branches are
-kept apart.
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| `main` | The final study, reported in the [final report](paper/idl_project_v5.pdf) (this branch) |
+| [`midterm-exploration`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/midterm-exploration) | The midterm study, in which a diffusion model placed self-defined defects |
+| [`npj-extensions`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/npj-extensions) | Extensions of the final study for a journal manuscript |
+
+The final study was developed on the branch `dabo-point-defects`, which is kept so that links
+in the older reports still work.
 
 ## The question
 
@@ -22,8 +28,11 @@ and compare the network with classical measures on the same unseen defects.
 
 ## Reports
 
-- [Final report](paper/final_report.pdf): 10 pages, organised by the course rubric, with an
-  appendix that answers the teaching assistants' reviews of the midterm report.
+- [Final report](paper/idl_project_v5.pdf): 10 pages, organised by the course rubric. It
+  chooses the finder on validation among 29 trained finders and counts its false negatives
+  and false positives.
+- [Earlier version of the final report](paper/final_report.pdf), with an appendix that
+  answers the teaching assistants' reviews of the midterm report.
 - [Full report](paper/point_defects_report.pdf) (25 pages): every detail of the study.
 - [Journal manuscript](paper/npj_manuscript.pdf) for npj Computational Materials, with its
   [Supplementary Information](paper/npj_supplementary.pdf).
@@ -64,13 +73,16 @@ On the 750 test defects. A defect is *found* when the flagged atom is within 1.5
 *restored* when correcting the atoms there and minimising the energy gives back the original
 glass. The best classical measure is the best of cell size, unlike neighbours and atom energy.
 
-| Defect | Found: finder | Found: best classical | Restored: finder | Restored: best classical | Restored: true location given |
+| Defect | Found: EGNN finder | Found: best classical | Restored: finder | Restored: best classical | Restored: true location given |
 |---|---|---|---|---|---|
 | Vacancy | **69.5%** | 47.5% | **53.5%** | 40.5% | 67% |
 | Interstitial | **50%** | 28% | **38%** | 21.5% | 80% |
 | Antisite | **49%** | 31.5% | **30%** | 8% | 68.5% |
 | Frenkel pair | **45.3%** | 32.7% | 12.7% | 7.3% | 42% |
 
+- The final report chooses a transformer on validation among 29 trained finders. On test it
+  finds 66.5% of vacancies, 49.5% of interstitials, 55% of antisites and 41.3% of Frenkel
+  pairs, a tie with the EGNN finder above (53.9% against 54.0% of all test defects).
 - The finder needs no interatomic potential once trained. It also beats local pressure, the
   classical probe for interstitials (19%).
 - It finds vacancies of small B atoms as well as those of large A atoms (70% and 69%); the
@@ -126,7 +138,8 @@ python scripts/pilots/finder_architectures.py evaluate --out results/point_defec
 python paper/make_report_numbers.py && python paper/make_report_figures.py
 for w in shapes splits features sensitivity; do python scripts/pilots/final_report_analysis.py $w; done
 python paper/make_final_numbers.py && python paper/make_final_figures.py
-cd paper && latexmk -pdf -outdir=build final_report.tex point_defects_report.tex
+python paper/make_v5_numbers.py && python paper/make_v5_figures.py
+cd paper && latexmk -pdf -outdir=build idl_project_v5.tex final_report.tex point_defects_report.tex
 ```
 
 The GPU training runs were made on Kaggle and Colab with the notebooks in
@@ -139,7 +152,7 @@ configs/        data, model and training settings
 data/           the glasses, the point defects made in them, DM2's silica glasses
 docs/           method, review and answers, silica stage 1, plain-language summary
 notebooks/      Kaggle and Colab notebooks
-paper/          both reports: LaTeX, figures, and the scripts that write their numbers
+paper/          the reports: LaTeX, figures, and the scripts that write their numbers
 results/        every result, and the denoiser the finder starts from
 scripts/        data, training and evaluation; pilots/ holds baselines and experiments
 src/glassdiff/  the library: periodic EGNN, transformer, CNN, Kob-Andersen potential,
@@ -153,20 +166,20 @@ tests/          unit and end-to-end tests (CPU)
 |---|---|
 | Data and physics | Nicholaus Ladislaus |
 | Defects and evaluation | Stacy Cheruto |
-| Models and training | Abubakar Chilala |
-| Repair procedure | Gentille Uwera |
-| Baselines and writing | Michel Sangwa |
+| Models and training, writing of the reports | Abubakar Chilala |
+| None (no contribution to the project) | Gentille Uwera |
+| None (no contribution to the project) | Michel Sangwa |
 | Supervision | Boniface Godwin |
 
 We thank Prof. Ismaila Dabo (Materials Science and Engineering, Carnegie Mellon University)
 for the review that led to this study.
 
-## Shared with `main`
+## Shared with `midterm-exploration`
 
 This study builds on the code and data of the first one: the `glassdiff` library and its
 tests, the tools that make the glasses and train the denoiser, the glasses in
 `data/ka2d_256/`, DM2's silica glasses in `data/sio2_dm2/`, and the denoiser in
 `results/kaggle_20261006-0454Z/training/egnn_uncond_smax1/`. Everything else of the first
-study is on `main` only; code comments that cite `docs/PROJECT_PLAN.md`,
+study is on `midterm-exploration` only; code comments that cite `docs/PROJECT_PLAN.md`,
 `docs/IMPLEMENTATION_PLAN.md`, `docs/SILICA_3D_PLAN.md` or `docs/SILICA_QUICKSTART.md` refer
 to documents there.

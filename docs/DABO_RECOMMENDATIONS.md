@@ -2,8 +2,8 @@
 
 On 6 November 2026 we discussed the project with Prof. Ismaila Dabo (Materials Science and
 Engineering, Carnegie Mellon University). He raised ten points about the midterm report and
-the first version of the study. This branch, `dabo-point-defects`, holds the study we are
-doing in response. The technical description is in [POINT_DEFECTS.md](POINT_DEFECTS.md).
+the first version of the study. This branch (`main`, developed as `dabo-point-defects`) holds
+the study we did in response. The technical description is in [POINT_DEFECTS.md](POINT_DEFECTS.md).
 The first results are in
 [results/point_defects_20261107/](../results/point_defects_20261107/README.md).
 
@@ -192,7 +192,7 @@ The owners follow the roles in the midterm report; the team should confirm them.
 
 ## Where the first version lives
 
-The first version (placing D1−, D1+ and D2) is on the branch `main` with its results, the
+The first version (placing D1−, D1+ and D2) is on the branch `midterm-exploration` with its results, the
 midterm report, the workshop paper and the generalisation study. This branch holds the new
-study only, plus the code and data the two share (see the README). The two branches are not
-merged into each other.
+study only, plus the code and data the two share (see the README). The files of the first
+version are not on this branch.

@@ -1,8 +1,8 @@
 # notebooks/
 
 The notebooks of the point-defect study. Each one clones this branch, runs on Kaggle or
-Colab, and pushes its results back to `dabo-point-defects` (GitHub token in the platform's
-secrets, never in the notebook). The notebooks of the first study are on the branch `main`.
+Colab, and pushes its results back to `dabo-point-defects`, now `main` (GitHub token in the platform's
+secrets, never in the notebook). The notebooks of the first study are on the branch `midterm-exploration`.
 
 - `kaggle_point_defects.ipynb`: makes the training split, trains the first repair network
   and the finder (one per GPU), evaluates them and pushes the results (~4 h on T4 x2).
