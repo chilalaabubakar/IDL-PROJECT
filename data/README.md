@@ -2,7 +2,7 @@
 
 The datasets of the point-defect study are committed here, so you can start without
 regenerating them. The other data sets of the first study (`ka2d_64`, `ka2d_1024`,
-`ka2d_256_slow`) are on the branch `main`.
+`ka2d_256_slow`) are on the branch `midterm-exploration`.
 
 | Directory | Contents |
 |---|---|

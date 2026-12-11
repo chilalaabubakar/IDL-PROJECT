@@ -9,9 +9,9 @@ test set and repeated training, a trained classifier on classical inputs, displa
 finite-temperature glasses, finding whether and which defect, and the move to three dimensions
 and silica. The plan and the rules of the work are in
 [`docs/NPJ_EXTENSIONS.md`](docs/NPJ_EXTENSIONS.md). The final study as reported is on
-[`dabo-point-defects`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/dabo-point-defects);
+[`main`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/main);
 the earlier study, in which a diffusion model placed self-defined defects (midterm report),
-is on [`main`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/main).
+is on [`midterm-exploration`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/midterm-exploration).
 
 ## The question
 
@@ -171,6 +171,6 @@ This study builds on the code and data of the first one: the `glassdiff` library
 tests, the tools that make the glasses and train the denoiser, the glasses in
 `data/ka2d_256/`, DM2's silica glasses in `data/sio2_dm2/`, and the denoiser in
 `results/kaggle_20261006-0454Z/training/egnn_uncond_smax1/`. Everything else of the first
-study is on `main` only; code comments that cite `docs/PROJECT_PLAN.md`,
+study is on `midterm-exploration` only; code comments that cite `docs/PROJECT_PLAN.md`,
 `docs/IMPLEMENTATION_PLAN.md`, `docs/SILICA_3D_PLAN.md` or `docs/SILICA_QUICKSTART.md` refer
 to documents there.

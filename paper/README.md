@@ -5,7 +5,7 @@ course rubric: overview, related work, methodology, baselines and extensions, re
 analysis, discussion, future directions, conclusions, contributions. Its model description
 table (`fr_table_models.tex`) follows the layout of Table 1 of Henderson et al., Nucleic
 Acids Research 2019. Appendix A answers the TA reviews of the midterm report, with numbers from
-the midterm study on the branch `main`. It uses the numbers and tables of the long report below
+the midterm study on the branch `midterm-exploration`. It uses the numbers and tables of the long report below
 and adds:
 
 ```bash
@@ -36,7 +36,7 @@ point-defect study** (finding and repairing vacancies, interstitials, Frenkel pa
 antisites), written after Prof. Dabo's review. Every number in it is read from
 `results/point_defects_recheck_20261111/`, `results/point_defects_ablations_20261112/`,
 `results/point_defects_seeds_20261114/` and `results/point_defects_architectures_20261115/`.
-(The midterm report and the workshop paper of the first study are on the branch `main`.)
+(The midterm report and the workshop paper of the first study are on the branch `midterm-exploration`.)
 
 ```bash
 # from the repository root

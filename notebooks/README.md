@@ -2,7 +2,7 @@
 
 The notebooks of the point-defect study. Each one clones this branch, runs on Kaggle or
 Colab, and pushes its results back to `dabo-point-defects` (GitHub token in the platform's
-secrets, never in the notebook). The notebooks of the first study are on the branch `main`.
+secrets, never in the notebook). The notebooks of the first study are on the branch `midterm-exploration`.
 
 **Extension work** (branch `npj-extensions`, `docs/NPJ_EXTENSIONS.md`; these push to
 `npj-extensions`):
