@@ -4,10 +4,10 @@ Course project for 11-785 Introduction to Deep Learning, College of Engineering,
 Mellon University Africa. Stacy Cheruto, Nicholaus Ladislaus, Abubakar Chilala, Gentille
 Uwera and Michel Sangwa; supervised by teaching assistant Boniface Godwin.
 
-This branch (`main`) holds the first study, reported in the midterm report. The final study,
-which finds and repairs standard point defects, is on the branch
-[`dabo-point-defects`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/dabo-point-defects).
-The two branches are kept apart.
+This branch (`midterm-exploration`) holds the first study, reported in the midterm report.
+The final study, which finds standard point defects, is on the branch
+[`main`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/main), and its extensions for a journal manuscript are on
+[`npj-extensions`](https://github.com/chilalaabubakar/IDL-PROJECT/tree/npj-extensions).
 
 ## The question
 
@@ -98,7 +98,7 @@ Analyses: [round 1](results/colab_20261004-2352Z/ANALYSIS.md),
 After the midterm, Prof. Ismaila Dabo reviewed the project. He pointed out that these defect
 types follow no standard concept in materials science and that defects can be made without a
 learned model. The final study therefore makes the four standard point defects with physics
-and uses deep learning to *find* them; it is on the branch `dabo-point-defects`.
+and uses deep learning to *find* them; it is on the branch `main`.
 
 ## Setup
 
